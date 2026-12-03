@@ -32,6 +32,7 @@ details[open]>summary{border-color:#2A4BD7!important}
 @keyframes am-born{from{opacity:0;box-shadow:inset 0 0 0 3px var(--ink)}}
 @media (prefers-reduced-motion:reduce){.am-col[data-born="true"]{animation:none}}
 .am-col[data-can="true"]:hover::after{content:'↕';position:absolute;top:6px;right:8px;z-index:2;font-size:14px;color:var(--ink);pointer-events:none}
+.am-axes .am-pin{visibility:hidden}.am-axes:hover .am-pin,.am-axes:focus-within .am-pin{visibility:visible}
 .am-ctl circle{fill:var(--ink);stroke:var(--card);stroke-width:2}
 .am-ctl path{stroke:var(--card);stroke-width:2.5;stroke-linecap:round;fill:none}
 .am-ctl:hover circle{fill:#2A4BD7}
@@ -48,8 +49,8 @@ details[open]>summary{border-color:#2A4BD7!important}
   <header style="flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--rule); position: relative; z-index: 5">
     <div style="display: flex; align-items: center; gap: 10px; margin-right: 6px">
       <svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="#17181C" stroke-width="1.6" aria-hidden="true"><circle cx="15" cy="15" r="4.5"></circle><circle cx="15" cy="4" r="2.5"></circle><circle cx="25" cy="21" r="2.5"></circle><circle cx="5" cy="21" r="2.5"></circle><path d="M15 10.5V6.5M19 17.5l3.8 2.2M11 17.5l-3.8 2.2"></path></svg>
-      <div style="display: flex; flex-direction: column">
-        <span style="font-weight: 600; font-size: 14px">{{rootTitle}}</span>
+      <div style="display: flex; flex-direction: column; min-width: 0; max-width: 180px">
+        <span title="{{rootTitle}}" style="font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rootTitle}}</span>
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--ink2)">{{fileLabel}} · {{nodeCount}} nodes</span>
       </div>
     </div>
@@ -57,15 +58,17 @@ details[open]>summary{border-color:#2A4BD7!important}
     <div style="display: flex; gap: 6px">
     <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 9px">
       <sc-for list="{{viewOpts}}" as="o" hint-placeholder-count="8">
-        <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-label="{{o.label}}" title="{{o.label}}" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 30px; border: 0; border-radius: 7px; {{o.style}}">
+        <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-label="{{o.label}}" title="{{o.label}}" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 7px; {{o.style}}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"></path></svg>
         </button>
       </sc-for>
     </div>
-    <div role="group" aria-label="Theme" style="display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 9px">
+    <div role="group" aria-label="Theme" style="display: flex; align-items: center; gap: 2px; padding: 2px 3px 2px 10px; border: 1px solid var(--rule); border-radius: 10px">
+      <span aria-hidden="true" style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; color: var(--ink2); margin-right: 4px">THEME</span>
       <sc-for list="{{themeOpts}}" as="t" hint-placeholder-count="4">
-        <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" aria-label="{{t.aria}}" title="{{t.aria}}" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 7px; {{t.segStyle}}">
-          <span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; {{t.dot}}"></span>
+        <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" aria-label="{{t.aria}}" title="{{t.aria}}" style="display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px; border: 0; border-radius: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; {{t.chip}}">
+          <span aria-hidden="true" style="position: relative; flex: 0 0 auto; width: 17px; height: 17px; border-radius: 50%; box-sizing: border-box; {{t.dot}}"><span style="position: absolute; left: 3px; bottom: 2.5px; width: 5px; height: 5px; border-radius: 50%; background: #2A4BD7"></span></span>
+          <sc-if value="{{t.pressed}}" hint-placeholder-val="{{ false }}">{{t.label}}</sc-if>
         </button>
       </sc-for>
     </div>
@@ -377,7 +380,7 @@ details[open]>summary{border-color:#2A4BD7!important}
               <sc-if value="{{c.isSelected}}" hint-placeholder-val="{{ false }}">
                 <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 1; pointer-events: none; box-sizing: border-box; border: 3px solid var(--ink)"></div>
               </sc-if>
-              <sc-if value="{{c.isChosen}}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{c.isLocked}}" hint-placeholder-val="{{ false }}">
                 <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 1; pointer-events: none; box-sizing: border-box; border: 2px dashed var(--ink2); background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--ink) 16%, transparent) 6px 8px)"></div>
               </sc-if>
               <sc-if value="{{c.isArea}}" hint-placeholder-val="{{ false }}">
@@ -417,18 +420,18 @@ details[open]>summary{border-color:#2A4BD7!important}
         <sc-if value="{{chart.depth.has}}" hint-placeholder-val="{{ false }}">
           <div aria-label="Levels below" style="position: relative; margin: 0 {{chart.depth.gutter}}px; height: {{chart.depth.height}}px">
             <sc-for list="{{chart.depth.cells}}" as="d" hint-placeholder-count="4">
-              <button type="button" class="am-cell" aria-label="{{d.title}}" title="{{d.title}}" aria-pressed="{{d.pressed}}" onContextMenu="{{d.menu}}" onPointerDown="{{d.down}}" onClick="{{d.open}}" onKeyDown="{{d.key}}" style="position: absolute; left: {{d.left}}; width: {{d.width}}; min-width: 2px; top: {{d.top}}px; height: {{d.height}}px; box-sizing: border-box; border: 0; border-radius: 2px; padding: 0 6px; background: {{d.bg}}; color: {{d.fg}}; opacity: {{d.op}}; font: inherit; font-size: 12px; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer">{{d.text}}<sc-if value="{{d.isChosen}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; box-sizing: border-box; border: 2px dashed var(--ink2); border-radius: 2px; background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--ink) 16%, transparent) 6px 8px)"></span></sc-if></button>
+              <button type="button" class="am-cell" aria-label="{{d.title}}" title="{{d.title}}" aria-pressed="{{d.pressed}}" onContextMenu="{{d.menu}}" onPointerDown="{{d.down}}" onClick="{{d.open}}" onKeyDown="{{d.key}}" style="position: absolute; left: {{d.left}}; width: {{d.width}}; min-width: 2px; top: {{d.top}}px; height: {{d.height}}px; box-sizing: border-box; border: 0; border-radius: 2px; padding: 0 6px; background: {{d.bg}}; color: {{d.fg}}; opacity: {{d.op}}; font: inherit; font-size: 12px; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer">{{d.text}}<sc-if value="{{d.isLocked}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; box-sizing: border-box; border: 2px dashed var(--ink2); border-radius: 2px; background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--ink) 16%, transparent) 6px 8px)"></span></sc-if></button>
             </sc-for>
           </div>
           </sc-if>
         </sc-if>
         <sc-if value="{{chart.hasCols}}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 26px; font-size: 12px; color: var(--ink2)">
-            <sc-if value="{{chart.hasChosen}}" hint-placeholder-val="{{ false }}">
-              <span role="status">{{chart.chosenText}}</span>
-              <button class="ghost" onClick="{{chart.clearChosen}}" style="height: 26px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); font-size: 12px">Clear</button>
+            <sc-if value="{{chart.hasLocked}}" hint-placeholder-val="{{ false }}">
+              <span role="status">{{chart.lockedText}}</span>
+              <button class="ghost" onClick="{{chart.clearLocks}}" style="height: 26px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); font-size: 12px">Clear</button>
             </sc-if>
-            <sc-if value="{{chart.noChosen}}" hint-placeholder-val="{{ true }}"><span>{{chart.hint}}</span></sc-if>
+            <sc-if value="{{chart.noLocked}}" hint-placeholder-val="{{ true }}"><span>{{chart.hint}}</span></sc-if>
           </div>
         </sc-if>
         <sc-if value="{{chart.empty}}" hint-placeholder-val="{{ false }}">
@@ -469,7 +472,7 @@ details[open]>summary{border-color:#2A4BD7!important}
               <svg aria-hidden="true" style="position: absolute; width: 0; height: 0"><defs><pattern id="am-lock-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="8" style="fill: var(--ink); opacity: 0.25"></rect></pattern></defs></svg>
               <sc-for list="{{pie.slices}}" as="s" hint-placeholder-count="6">
                 <svg viewBox="0 0 520 520" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible">
-                  <path d="{{s.d}}" role="button" tabIndex="0" aria-label="{{s.info}}" stroke-width="{{s.sw}}" onContextMenu="{{s.menu}}" onPointerDown="{{s.down}}" onClick="{{s.pick}}" onKeyDown="{{s.key}}" onMouseEnter="{{s.enter}}" onMouseLeave="{{s.leave}}" onFocus="{{s.enter}}" onBlur="{{s.leave}}" style="pointer-events: auto; cursor: pointer; opacity: {{s.op}}; fill: {{s.fill}}; fill-opacity: {{s.fillOpacity}}; stroke: {{s.stroke}}; stroke-dasharray: {{s.dash}}"><title>{{s.info}}</title></path>
+                  <path d="{{s.d}}" role="button" tabIndex="0" aria-label="{{s.info}}" stroke-width="{{s.sw}}" onContextMenu="{{s.menu}}" onPointerDown="{{s.down}}" onPointerMove="{{s.move}}" onPointerUp="{{s.up}}" onPointerCancel="{{s.up}}" onClick="{{s.pick}}" onKeyDown="{{s.key}}" onMouseEnter="{{s.enter}}" onMouseLeave="{{s.leave}}" onFocus="{{s.enter}}" onBlur="{{s.blur}}" style="pointer-events: auto; cursor: {{s.cursor}}; opacity: {{s.op}}; fill: {{s.fill}}; fill-opacity: {{s.fillOpacity}}; stroke: {{s.stroke}}; stroke-dasharray: {{s.dash}}"><title>{{s.info}}</title></path>
                 </svg>
                 <sc-for list="{{s.ctls}}" as="k" hint-placeholder-count="3">
                 <svg viewBox="0 0 520 520" style="position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; overflow: visible">
@@ -540,6 +543,39 @@ details[open]>summary{border-color:#2A4BD7!important}
             <button onClick="{{n.addChild}}" disabled="{{n.readOnly}}" aria-label="Add child" title="Add child (Ctrl/⌘ Enter)" style="{{n.addVis}}; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #2A4BD7; color: #FFFFFF; flex: 0 0 auto">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
             </button>
+            <button onClick="{{n.toggleArm}}" aria-pressed="{{n.armOpen}}" aria-label="Values on a circle" title="Values on a circle" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1.5px solid #2A4BD7; border-radius: 50%; background: {{n.armBg}}; color: {{n.armFg}}; flex: 0 0 auto; padding: 0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 12l5-4"></path></svg>
+            </button>
+            <sc-if value="{{n.armOpen}}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; left: 100%; top: 50%; transform-origin: 0 50%; transform: translateY(-50%) scale({{n.armScale}}); margin-left: 10px; padding: 8px 10px 10px; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 6px 20px rgba(23,24,28,0.12)">
+                <button class="ghost" onClick="{{arm.openSettings}}" aria-label="Axis and colour settings" title="Axis names and colours (Settings)" style="width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--ink2); position: absolute; right: 4px; top: 4px; z-index: 1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+                <div class="am-axes" style="display: grid; grid-template-columns: auto 172px; gap: 6px 4px">
+          <div style="grid-row: 1; grid-column: 1; height: 172px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; writing-mode: vertical-rl; transform: rotate(180deg)">
+            <button class="ghost" onClick="{{arm.pinY.toggle}}" aria-pressed="{{arm.pinY.pressed}}" title="{{arm.pinY.title}}" style="display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 6px; padding: 2px 6px; background: transparent; {{arm.pinY.style}}">
+              {{arm.yLabel}}<span class="am-pin" style="font-size: 11px; line-height: 1">{{arm.pinY.text}}</span>
+            </button>
+          </div>
+          <svg viewBox="6 6 108 108" role="slider" tabIndex="0" aria-label="{{arm.aria}}" aria-valuetext="{{arm.valueText}}" onPointerDown="{{arm.down}}" onPointerMove="{{arm.move}}" onPointerUp="{{arm.up}}" onPointerCancel="{{arm.up}}" onKeyDown="{{arm.key}}" style="grid-row: 1; grid-column: 2; width: 172px; height: 172px; display: block; touch-action: none; cursor: {{arm.cursor}}; outline-offset: 2px">
+            <rect x="14" y="14" width="92" height="92" style="fill: none; stroke: var(--rule); stroke-dasharray: 2 3"></rect>
+            <circle cx="60" cy="60" r="46" style="fill: var(--bg); stroke: var(--ink2); stroke-width: 1"></circle>
+            <path d="M14 60H106M60 14V106" style="stroke: var(--rule); stroke-width: 1"></path>
+            <sc-for list="{{arm.colorAxis}}" as="g" hint-placeholder-count="12">
+              <path d="{{g.d}}" style="stroke: {{g.c}}; stroke-width: 4"></path>
+            </sc-for>
+            <path d="{{arm.arm}}" style="stroke: #2A4BD7; stroke-width: 2.5; stroke-linecap: round"></path>
+            <circle cx="60" cy="60" r="2.5" style="fill: var(--ink2)"></circle>
+            <circle cx="{{arm.tipX}}" cy="{{arm.tipY}}" r="6" style="fill: #2A4BD7; stroke: var(--card); stroke-width: 2"></circle>
+          </svg>
+          <div style="grid-row: 2; grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px">
+            <button class="ghost" onClick="{{arm.pinX.toggle}}" aria-pressed="{{arm.pinX.pressed}}" title="{{arm.pinX.title}}" style="display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 6px; padding: 2px 6px; background: transparent; {{arm.pinX.style}}">
+              {{arm.xLabel}}<span class="am-pin" style="font-size: 11px; line-height: 1">{{arm.pinX.text}}</span>
+            </button>
+          </div>
+        </div>
+              </div>
+            </sc-if>
           </sc-if>
           <sc-if value="{{n.notCurrent}}" hint-placeholder-val="{{ true }}">
             <button class="node-btn" onClick="{{n.select}}" title="{{n.tip}}" style="border-radius: 999px; white-space: nowrap; {{n.body}}">{{n.label}}</button>
@@ -552,6 +588,54 @@ details[open]>summary{border-color:#2A4BD7!important}
           </sc-if>
         </div>
       </sc-for>
+    </div>
+
+    <div style="position: absolute; left: 16px; bottom: 16px; z-index: 20; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 2px 8px rgba(23,24,28,0.06)">
+      <sc-if value="{{ucOpen}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 10px">
+          <div style="display: flex; align-items: center; gap: 6px">
+            <span style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px">{{arm.title}}</span>
+            <span style="margin-left: auto"></span>
+            <button class="ghost" onClick="{{arm.lock.toggle}}" aria-pressed="{{arm.lock.pressed}}" aria-label="Lock this node" title="{{arm.lock.title}}" style="width: 24px; height: 24px; border: 0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; {{arm.lock.style}}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{arm.lock.icon}}"></path></svg>
+            </button>
+            <button class="ghost" onClick="{{arm.openSettings}}" aria-label="Axis and colour settings" title="Axis names and colours (Settings)" style="width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--ink2)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+            <button class="ghost" onClick="{{toggleUc}}" aria-label="Minimise the value circle" title="Minimise" style=" width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--ink2)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>
+            </button>
+          </div>
+          <div class="am-axes" style="display: grid; grid-template-columns: auto 172px; gap: 6px 4px">
+          <div style="grid-row: 1; grid-column: 1; height: 172px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; writing-mode: vertical-rl; transform: rotate(180deg)">
+            <button class="ghost" onClick="{{arm.pinY.toggle}}" aria-pressed="{{arm.pinY.pressed}}" title="{{arm.pinY.title}}" style="display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 6px; padding: 2px 6px; background: transparent; {{arm.pinY.style}}">
+              {{arm.yLabel}}<span class="am-pin" style="font-size: 11px; line-height: 1">{{arm.pinY.text}}</span>
+            </button>
+          </div>
+          <svg viewBox="6 6 108 108" role="slider" tabIndex="0" aria-label="{{arm.aria}}" aria-valuetext="{{arm.valueText}}" onPointerDown="{{arm.down}}" onPointerMove="{{arm.move}}" onPointerUp="{{arm.up}}" onPointerCancel="{{arm.up}}" onKeyDown="{{arm.key}}" style="grid-row: 1; grid-column: 2; width: 172px; height: 172px; display: block; touch-action: none; cursor: {{arm.cursor}}; outline-offset: 2px">
+            <rect x="14" y="14" width="92" height="92" style="fill: none; stroke: var(--rule); stroke-dasharray: 2 3"></rect>
+            <circle cx="60" cy="60" r="46" style="fill: var(--bg); stroke: var(--ink2); stroke-width: 1"></circle>
+            <path d="M14 60H106M60 14V106" style="stroke: var(--rule); stroke-width: 1"></path>
+            <sc-for list="{{arm.colorAxis}}" as="g" hint-placeholder-count="12">
+              <path d="{{g.d}}" style="stroke: {{g.c}}; stroke-width: 4"></path>
+            </sc-for>
+            <path d="{{arm.arm}}" style="stroke: #2A4BD7; stroke-width: 2.5; stroke-linecap: round"></path>
+            <circle cx="60" cy="60" r="2.5" style="fill: var(--ink2)"></circle>
+            <circle cx="{{arm.tipX}}" cy="{{arm.tipY}}" r="6" style="fill: #2A4BD7; stroke: var(--card); stroke-width: 2"></circle>
+          </svg>
+          <div style="grid-row: 2; grid-column: 2; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px">
+            <button class="ghost" onClick="{{arm.pinX.toggle}}" aria-pressed="{{arm.pinX.pressed}}" title="{{arm.pinX.title}}" style="display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 6px; padding: 2px 6px; background: transparent; {{arm.pinX.style}}">
+              {{arm.xLabel}}<span class="am-pin" style="font-size: 11px; line-height: 1">{{arm.pinX.text}}</span>
+            </button>
+          </div>
+        </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ucClosed}}" hint-placeholder-val="{{ false }}">
+        <button class="ghost" onClick="{{toggleUc}}" aria-label="Show the value circle" title="Show the value circle" style="width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--ink)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 12l5-4"></path><circle cx="17" cy="8" r="1.6" style="fill: #2A4BD7; stroke: #2A4BD7"></circle></svg>
+        </button>
+      </sc-if>
     </div>
 
     <div style="position: absolute; right: 16px; top: 16px; display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 8px rgba(23,24,28,0.05)">
@@ -631,42 +715,31 @@ details[open]>summary{border-color:#2A4BD7!important}
             <sc-if value="{{tabDimensions}}" hint-placeholder-val="{{ true }}">
         <section style="display: flex; flex-direction: column; gap: 12px; padding: 22px 24px">
           <h3 style="margin: 0; font-size: 15px; font-weight: 600">Dimensions</h3>
-          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink2)">Two optional values, 0–1, that any node can carry. Name them for what this map is weighing.</p>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink2)">
-              <span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 500">x</span> · dimension name</span>
-              <input class="dim" value="{{dims.x}}" onChange="{{onDimX}}" placeholder="e.g. Confidence" style="height: 38px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--ink)">
-            </label>
-            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink2)">
-              <span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 500">y</span> · dimension name</span>
-              <input class="dim" value="{{dims.y}}" onChange="{{onDimY}}" placeholder="e.g. Impact" style="height: 38px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--ink)">
-            </label>
-          </div>
-        </section>
-
-            </sc-if>
-            <sc-if value="{{tabEncoding}}" hint-placeholder-val="{{ false }}">
-        <section style="display: flex; flex-direction: column; gap: 14px; padding: 22px 24px">
-          <h3 style="margin: 0; font-size: 15px; font-weight: 600">Color &amp; size</h3>
-          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink2)">Choose which dimension drives each, or switch either off. ⇄ swaps them.</p>
-    <div role="group" aria-label="Visual mappings" style="display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--rule); border-radius: 10px; align-self: flex-start; flex-wrap: wrap">
-      <button class="map-pill" role="switch" aria-checked="{{colorOn}}" onClick="{{toggleColor}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: 7px; background: var(--card)">
-        <span aria-hidden="true" style="position: relative; width: 28px; height: 16px; border-radius: 8px; transition: background .15s ease; {{colorTrack}}"><span style="position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(23,24,28,0.25); transition: transform .15s ease; {{colorKnob}}"></span></span>
-        <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Color</span>
-        <span aria-hidden="true" style="width: 16px; height: 8px; border-radius: 4px; {{legendGradient}}; {{colorChip}}"></span>
-        <span style="font-size: 13px; font-weight: 500; {{colorText}}">{{colorName}}</span>
-      </button>
-      <button class="ghost" onClick="{{swapMap}}" aria-label="Swap which dimension drives color and size" title="Swap" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 7px; background: transparent; color: var(--ink2)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"></path></svg>
-      </button>
-      <button class="map-pill" role="switch" aria-checked="{{sizeOn}}" onClick="{{toggleSize}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: 7px; background: var(--card)">
-        <span aria-hidden="true" style="position: relative; width: 28px; height: 16px; border-radius: 8px; transition: background .15s ease; {{sizeTrack}}"><span style="position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(23,24,28,0.25); transition: transform .15s ease; {{sizeKnob}}"></span></span>
-        <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Size</span>
-        <span aria-hidden="true" style="display: inline-flex; align-items: center; gap: 2px; {{sizeChip}}"><span style="width: 5px; height: 5px; border-radius: 50%; border: 1.5px solid var(--ink)"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink)"></span></span>
-        <span style="font-size: 13px; font-weight: 500; {{sizeText}}">{{sizeName}}</span>
-      </button>
-    </div>
-
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink2)">Two optional values, 0–1, that any node can carry. Name them for what this map is weighing; one is shown as colour, the other as size.</p>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink2)"><b style="color: var(--ink)">💪 Absolute</b>: each child is set on its own. <b style="color: var(--ink)">🤷‍♂️ Relative</b>: changing a child rescales its unlocked siblings in proportion, so their total stays the same. Lock a node (L, or ⌘-click in Questionnaire and Pie, or the lock on the value circle) to keep it fixed.</p>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 6px">
+            <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink2)">
+                <span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 500">x</span> · dimension name</span>
+                <input class="dim" value="{{dims.x}}" onChange="{{onDimX}}" placeholder="e.g. Confidence" style="height: 38px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--ink)">
+              </label>
+              <div role="group" aria-label="x mode" style="align-self: flex-start; display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 8px">
+                <sc-for list="{{dimModeOpts.x}}" as="o" hint-placeholder-count="2">
+                  <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" title="{{o.title}}" style="border: 0; border-radius: 6px; padding: 0 10px; height: 28px; font-size: 12px; {{o.style}}">{{o.label}}</button>
+                </sc-for>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Displayed as</span>
+                <div role="group" aria-label="x displayed as" style="display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 8px">
+                  <sc-for list="{{dispOpts.x.opts}}" as="o" hint-placeholder-count="2">
+                    <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="border: 0; border-radius: 6px; padding: 0 10px; height: 28px; font-size: 12px; {{o.style}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+                <button class="map-pill" role="switch" aria-checked="{{dispOpts.x.on}}" aria-label="{{dispOpts.x.aria}}" title="{{dispOpts.x.aria}}" onClick="{{dispOpts.x.toggle}}" style="display: inline-flex; align-items: center; height: 28px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent">
+                  <span aria-hidden="true" style="position: relative; width: 28px; height: 16px; border-radius: 8px; transition: background .15s ease; {{dispOpts.x.track}}"><span style="position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(23,24,28,0.25); transition: transform .15s ease; {{dispOpts.x.knob}}"></span></span>
+                </button>
+              </div>
+              <sc-if value="{{dispOpts.x.isColor}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 10px">
             <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Colour</span>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
@@ -681,19 +754,20 @@ details[open]>summary{border-color:#2A4BD7!important}
               </sc-if>
               <button onClick="{{toggleReverse}}" aria-pressed="{{reverse}}" title="For values where higher is worse, like price" style="height: 30px; padding: 0 12px; border: 1px solid; border-radius: 999px; font-size: 12px; font-weight: 500; {{reverseStyle}}">Reverse</button>
             </div>
-            <span aria-hidden="true" style="width: 220px; height: 10px; border-radius: 5px; {{legendGradient}}"></span>
+            <span aria-hidden="true" style="width: 100%; max-width: 260px; height: 10px; border-radius: 5px; {{legendGradient}}"></span>
           </div>
-
+              </sc-if>
+              <sc-if value="{{dispOpts.x.isSize}}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; flex-direction: column; gap: 10px; {{sizeRangeStyle}}">
             <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Size range</span>
             <div style="display: flex; align-items: center; gap: 12px">
-              <label for="size-min" style="flex: 0 0 120px; font-size: 13px">Smallest (value 0)</label>
-              <input id="size-min" type="range" min="0.4" max="1" step="0.05" value="{{sizeMin}}" onChange="{{onSizeMin}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
+              <label for="size-min-x" style="flex: 0 0 64px; font-size: 13px">Smallest</label>
+              <input id="size-min-x" type="range" min="0.4" max="1" step="0.05" value="{{sizeMin}}" onChange="{{onSizeMin}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
               <span style="flex: 0 0 44px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{sizeMinLabel}}</span>
             </div>
             <div style="display: flex; align-items: center; gap: 12px">
-              <label for="size-max" style="flex: 0 0 120px; font-size: 13px">Largest (value 1)</label>
-              <input id="size-max" type="range" min="1" max="2.4" step="0.05" value="{{sizeMax}}" onChange="{{onSizeMax}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
+              <label for="size-max-x" style="flex: 0 0 64px; font-size: 13px">Largest</label>
+              <input id="size-max-x" type="range" min="1" max="2.4" step="0.05" value="{{sizeMax}}" onChange="{{onSizeMax}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
               <span style="flex: 0 0 44px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{sizeMaxLabel}}</span>
             </div>
             <div aria-hidden="true" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px; border-radius: 10px; background: var(--bg)">
@@ -702,19 +776,83 @@ details[open]>summary{border-color:#2A4BD7!important}
               <span style="padding: 7px 13px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); font-size: 14px; transform: scale({{sizeMax}})">1.0</span>
             </div>
           </div>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink2)">
+                <span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 500">y</span> · dimension name</span>
+                <input class="dim" value="{{dims.y}}" onChange="{{onDimY}}" placeholder="e.g. Impact" style="height: 38px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--ink)">
+              </label>
+              <div role="group" aria-label="y mode" style="align-self: flex-start; display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 8px">
+                <sc-for list="{{dimModeOpts.y}}" as="o" hint-placeholder-count="2">
+                  <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" title="{{o.title}}" style="border: 0; border-radius: 6px; padding: 0 10px; height: 28px; font-size: 12px; {{o.style}}">{{o.label}}</button>
+                </sc-for>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Displayed as</span>
+                <div role="group" aria-label="y displayed as" style="display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 8px">
+                  <sc-for list="{{dispOpts.y.opts}}" as="o" hint-placeholder-count="2">
+                    <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="border: 0; border-radius: 6px; padding: 0 10px; height: 28px; font-size: 12px; {{o.style}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+                <button class="map-pill" role="switch" aria-checked="{{dispOpts.y.on}}" aria-label="{{dispOpts.y.aria}}" title="{{dispOpts.y.aria}}" onClick="{{dispOpts.y.toggle}}" style="display: inline-flex; align-items: center; height: 28px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent">
+                  <span aria-hidden="true" style="position: relative; width: 28px; height: 16px; border-radius: 8px; transition: background .15s ease; {{dispOpts.y.track}}"><span style="position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(23,24,28,0.25); transition: transform .15s ease; {{dispOpts.y.knob}}"></span></span>
+                </button>
+              </div>
+              <sc-if value="{{dispOpts.y.isColor}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Colour</span>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+              <div role="group" aria-label="Colour mode" style="display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 8px">
+                <sc-for list="{{modeOpts}}" as="o" hint-placeholder-count="2">
+                  <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="border: 0; border-radius: 6px; padding: 0 10px; height: 28px; font-size: 12px; {{o.style}}">{{o.label}}</button>
+                </sc-for>
+              </div>
+              <sc-if value="{{isSplit}}" hint-placeholder-val="{{ false }}">
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px">Left <input type="color" value="{{colorLeft}}" onChange="{{onColorLeft}}" aria-label="Left colour" style="width: 32px; height: 26px; padding: 0; border: 1px solid var(--rule); border-radius: 6px"></label>
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px">Right <input type="color" value="{{colorRight}}" onChange="{{onColorRight}}" aria-label="Right colour" style="width: 32px; height: 26px; padding: 0; border: 1px solid var(--rule); border-radius: 6px"></label>
+              </sc-if>
+              <button onClick="{{toggleReverse}}" aria-pressed="{{reverse}}" title="For values where higher is worse, like price" style="height: 30px; padding: 0 12px; border: 1px solid; border-radius: 999px; font-size: 12px; font-weight: 500; {{reverseStyle}}">Reverse</button>
+            </div>
+            <span aria-hidden="true" style="width: 100%; max-width: 260px; height: 10px; border-radius: 5px; {{legendGradient}}"></span>
+          </div>
+              </sc-if>
+              <sc-if value="{{dispOpts.y.isSize}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px; {{sizeRangeStyle}}">
+            <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Size range</span>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <label for="size-min-y" style="flex: 0 0 64px; font-size: 13px">Smallest</label>
+              <input id="size-min-y" type="range" min="0.4" max="1" step="0.05" value="{{sizeMin}}" onChange="{{onSizeMin}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
+              <span style="flex: 0 0 44px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{sizeMinLabel}}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <label for="size-max-y" style="flex: 0 0 64px; font-size: 13px">Largest</label>
+              <input id="size-max-y" type="range" min="1" max="2.4" step="0.05" value="{{sizeMax}}" onChange="{{onSizeMax}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
+              <span style="flex: 0 0 44px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{sizeMaxLabel}}</span>
+            </div>
+            <div aria-hidden="true" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px; border-radius: 10px; background: var(--bg)">
+              <span style="padding: 7px 13px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); font-size: 14px; transform: scale({{sizeMin}})">0.0</span>
+              <span style="padding: 7px 13px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); font-size: 14px; transform: scale({{sizeMid}})">0.5</span>
+              <span style="padding: 7px 13px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); font-size: 14px; transform: scale({{sizeMax}})">1.0</span>
+            </div>
+          </div>
+              </sc-if>
+            </div>
+          </div>
         </section>
 
             </sc-if>
             <sc-if value="{{tabTheme}}" hint-placeholder-val="{{ false }}">
         <section style="display: flex; flex-direction: column; gap: 14px; padding: 22px 24px">
-          <h3 style="margin: 0; font-size: 15px; font-weight: 600">Theme</h3>
-          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink2)">Saved with the map, so it opens the same way for everyone.</p>
-          <div role="group" aria-label="Themes" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-            <sc-for list="{{themeOpts}}" as="t" hint-placeholder-count="4">
-              <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-align: left; {{t.style}}">
-                <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; {{t.swatch}}"></span>{{t.label}}
-              </button>
-            </sc-for>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 600">Layout</h3>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink2)">How Radial, Tree and Force are drawn. Saved with the map, so it opens the same way for everyone. The theme is on the app bar.</p>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Spacing</span>
+            <div style="display: flex; align-items: center; gap: 12px; max-width: 360px">
+              <input id="spacing" type="range" min="{{spacingMin}}" max="{{spacingMax}}" step="10" value="{{spacing}}" onChange="{{onSpacing}}" aria-label="Spacing between nodes" style="flex: 1 1 auto; accent-color: #2A4BD7">
+              <span style="flex: 0 0 44px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{spacingLabel}}</span>
+            </div>
+            <span style="font-size: 12px; color: var(--ink2)">Room between nodes and between levels.</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
             <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Branches</span>
@@ -1109,17 +1247,18 @@ const VIEWS = [
   { id: 'compare', label: 'Compare', icon: 'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7' }
 ];
 /* State keys that undo covers: the nodes and every setting saved in front matter. */
-const HISTORY_KEYS = ['nodes', 'dims', 'colorDim', 'colorMode', 'colorLeft', 'colorRight', 'reverse', 'theme', 'branches', 'corner', 'bend', 'tagStyles'];
+const HISTORY_KEYS = ['nodes', 'dims', 'modes', 'colorDim', 'colorMode', 'colorLeft', 'colorRight', 'reverse', 'theme', 'branches', 'corner', 'bend', 'spacing', 'tagStyles'];
 function historyEntry(s) { return Object.fromEntries(HISTORY_KEYS.map((k) => [k, s[k]])); }
 /* The map settings kept in state, as written to front matter. */
 function applyMeta(meta) {
-  return { dims: meta.dims, colorDim: meta.colorDim, colorMode: meta.colorMode, colorLeft: meta.colorLeft, colorRight: meta.colorRight,
-    reverse: meta.reverse, theme: meta.theme, branches: meta.branches, corner: meta.corner, bend: meta.bend, tagStyles: meta.tagStyles };
+  return { dims: meta.dims, modes: meta.modes, colorDim: meta.colorDim, colorMode: meta.colorMode, colorLeft: meta.colorLeft, colorRight: meta.colorRight,
+    reverse: meta.reverse, theme: meta.theme, branches: meta.branches, corner: meta.corner, bend: meta.bend, spacing: meta.spacing, tagStyles: meta.tagStyles };
 }
 /* The map the page starts on: window.TREE_START (set by the loader or by checks), else a new map. */
 function startState() {
   const { meta, root, nodes } = parseMap(window.TREE_START ? window.TREE_START.text : newMapText());
-  return { ...applyMeta(meta), nodes, currentId: root.id, dirOpen: { [root.id]: true }, selectedTag: Object.keys(meta.tagStyles)[0] ?? null };
+  return { ...applyMeta(meta), nodes, currentId: root.id, dirOpen: { [root.id]: true }, selectedTag: Object.keys(meta.tagStyles)[0] ?? null,
+    pinned: new URLSearchParams(location.search).get('view') === 'pie' ? root.id : null }; // the pie starts pinned
 }
 
 
@@ -1195,6 +1334,8 @@ function branchPath(style, a, b, rootP, horizontal, corner, bend) {
 }
 const DEFAULT_META = Object.freeze({
   dims: { x: 'Importance', y: 'Support' },
+  // absolute: a node's value changes alone; relative: its siblings rescale, unlocked ones in proportion, to keep their total.
+  modes: { x: 'absolute', y: 'absolute' },
   colorDim: 'y',
   colorMode: 'scale',
   colorLeft: '#C0392B',
@@ -1204,6 +1345,7 @@ const DEFAULT_META = Object.freeze({
   branches: 'curves',
   corner: 16,
   bend: 50,
+  spacing: 100,
   tagStyles: { evidence: { fill: '#E3F1F6', border: null, borderStyle: 'solid', opacity: 1 } }
 });
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -1218,7 +1360,7 @@ function tagStyleText(st) {
 }
 /* Front matter is one "key: value" per line; every key is known, and an unknown one is an error with its line. */
 function parseFrontMatter(lines) {
-  const meta = { ...DEFAULT_META, dims: { ...DEFAULT_META.dims }, tagStyles: { ...DEFAULT_META.tagStyles } };
+  const meta = { ...DEFAULT_META, dims: { ...DEFAULT_META.dims }, modes: { ...DEFAULT_META.modes }, tagStyles: { ...DEFAULT_META.tagStyles } };
   if (lines[0] === undefined || lines[0].trim() !== '---') return { meta, next: 0 };
   let i = 1;
   const seenTags = {};
@@ -1231,6 +1373,7 @@ function parseFrontMatter(lines) {
     const oneOf = (opts) => { if (!opts.includes(v)) throw new MapParseError(ln, k + ' must be one of ' + opts.join(', ')); return v; };
     const hex = () => { if (!HEX.test(v)) throw new MapParseError(ln, k + ' must be a colour like #1E8449'); return v.toUpperCase(); };
     if (k === 'x' || k === 'y') meta.dims[k] = v;
+    else if (k === 'xMode' || k === 'yMode') meta.modes[k[0]] = oneOf(['absolute', 'relative']);
     else if (k === 'color') meta.colorDim = oneOf(['x', 'y']);
     else if (k === 'colorMode') meta.colorMode = oneOf(['scale', 'split']);
     else if (k === 'colorLeft') meta.colorLeft = hex();
@@ -1238,6 +1381,7 @@ function parseFrontMatter(lines) {
     else if (k === 'reverse') meta.reverse = oneOf(['true', 'false']) === 'true';
     else if (k === 'theme') meta.theme = oneOf(THEMES.map((t) => t.id));
     else if (k === 'branches') meta.branches = oneOf(BRANCH_STYLES.map((b) => b.value));
+    else if (k === 'spacing') { if (!/^\d+$/.test(v) || Number(v) < SPACING_MIN || Number(v) > SPACING_MAX) throw new MapParseError(ln, 'spacing must be a whole number from ' + SPACING_MIN + ' to ' + SPACING_MAX); meta.spacing = Number(v); }
     else if (k === 'bend') { if (!/^\d+$/.test(v) || Number(v) > 100) throw new MapParseError(ln, 'bend must be a whole number from 0 to 100'); meta.bend = Number(v); }
     else if (k === 'corner') { if (!/^\d+$/.test(v) || Number(v) > CORNER_MAX) throw new MapParseError(ln, 'corner must be a whole number from 0 to ' + CORNER_MAX); meta.corner = Number(v); }
     else if (k.startsWith('tag.')) {
@@ -1255,9 +1399,11 @@ function serializeMap({ meta, nodes }) {
   const out = ['---', 'x: ' + meta.dims.x, 'y: ' + meta.dims.y, 'color: ' + meta.colorDim, 'colorMode: ' + meta.colorMode,
     'colorLeft: ' + meta.colorLeft, 'colorRight: ' + meta.colorRight, 'reverse: ' + meta.reverse, 'theme: ' + meta.theme];
   // Unwritten when default, so older maps round-trip unchanged.
+  ['x', 'y'].forEach((k) => { if (meta.modes[k] !== DEFAULT_META.modes[k]) out.push(k + 'Mode: ' + meta.modes[k]); });
   if (meta.branches !== DEFAULT_META.branches) out.push('branches: ' + meta.branches);
   if (meta.corner !== DEFAULT_META.corner) out.push('corner: ' + meta.corner);
   if (meta.bend !== DEFAULT_META.bend) out.push('bend: ' + meta.bend);
+  if (meta.spacing !== DEFAULT_META.spacing) out.push('spacing: ' + meta.spacing);
   Object.keys(meta.tagStyles).forEach((t) => out.push('tag.' + t + ': ' + tagStyleText(meta.tagStyles[t])));
   out.push('---', '');
   const write = (n, depth) => {
@@ -1339,8 +1485,7 @@ const ICON_FILE = 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14
 const ICON_LINK = 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1';
 const SETTINGS_TABS = [
   { id: 'dimensions', label: 'Dimensions', icon: 'M4 20V4M4 20h16M8 16l4-5 3 3 5-7' },
-  { id: 'encoding', label: 'Color & size', icon: 'M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.4-.7-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.6-9-8.6zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01' },
-  { id: 'theme', label: 'Theme', icon: 'M12 3a9 9 0 0 0 0 18zM12 3a9 9 0 0 1 0 18' },
+  { id: 'theme', label: 'Layout', icon: 'M4 4h16v16H4zM4 10h16M10 10v10' },
   { id: 'tags', label: 'Tags', icon: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01' }
 ];
 function settingsTabById(id) {
@@ -1463,7 +1608,7 @@ function depthCells(rows, values) {
 }
 /**
  * New weights after dragging the border right of raws[i] by move (a fraction of the total; right or clockwise is positive).
- * Each side changes its chosen columns if it has any, otherwise the column next to the border, in proportion to their weights.
+ * Each side changes the columns given for it (the nearest unlocked), or else the column next to the border, in proportion to their weights.
  * The left side grows by exactly what the right side shrinks, so the border stays under the pointer; nothing else moves.
  * The drag stops where a changing column would go below a 2% share.
  */
@@ -1492,18 +1637,26 @@ function borderResize(raws, i, move, chosen) {
   share(R, -d);
   return out.map((v) => Math.round(v * 1e9) / 1e9);
 }
+/* One node's value (index i) moves to v; the others with a value scale together so the group keeps its total.
+   Values with none of their own (null) stay null. ponytail: a sibling scaled past 1 is clamped, so the total drifts then. */
+function rebalance(raws, i, v) {
+  const old = raws[i] ?? 0;
+  const others = raws.reduce((t, r, j) => (j === i || r === null ? t : t + r), 0);
+  const k = others > 0 ? Math.max(0, others - (v - old)) / others : 1;
+  return raws.map((r, j) => (j === i ? v : r === null ? null : Math.round(Math.min(1, r * k) * 1000) / 1000));
+}
 // Size values stay within 0–1: siblings past 1 are scaled down together, which keeps every share.
 function fitSizes(vals) {
   const top = Math.max(...vals);
   return vals.map((v) => Math.round((top > 1 ? v / top : v) * 1000) / 1000);
 }
 // Layout size among siblings. A share of 0 still gets a sliver so it stays clickable.
-function partition(node, values) {
+function partition(node, values, order = null) {
   const out = [];
   const walk = (n, depth, x0, x1) => {
     out.push({ node: n, depth, x0, x1 });
     if (n.children.length === 0) return;
-    const kids = factRows(n, values).map((r) => r.node);
+    const kids = factRows(n, values, order).map((r) => r.node);
     const ew = kids.map((c) => Math.max(values.get(c.slug).share, 0.01));
     const total = ew.reduce((a, b) => a + b, 0);
     let x = x0;
@@ -1707,7 +1860,8 @@ const URL_LOOK = {
   theme: (v) => (THEMES.some((t) => t.id === v) ? v : undefined),
   branches: (v) => (BRANCH_STYLES.some((b) => b.value === v) ? v : undefined),
   corner: (v) => (/^\d+$/.test(v ?? '') && Number(v) <= CORNER_MAX ? Number(v) : undefined),
-  bend: (v) => (/^\d+$/.test(v ?? '') && Number(v) <= 100 ? Number(v) : undefined)
+  bend: (v) => (/^\d+$/.test(v ?? '') && Number(v) <= 100 ? Number(v) : undefined),
+  spacing: (v) => (/^\d+$/.test(v ?? '') && Number(v) >= SPACING_MIN && Number(v) <= SPACING_MAX ? Number(v) : undefined)
 };
 const flag = (v) => (v === '1' ? true : v === '0' ? false : undefined);
 const URL_VIEW = {
@@ -1737,7 +1891,7 @@ function urlSearch(search, s) {
   return '?' + q.toString();
 }
 /* The look on screen: the map's settings, with any the link set on top. */
-function lookOf(s) { return { theme: s.theme, branches: s.branches, corner: s.corner, bend: s.bend, ...s.look }; }
+function lookOf(s) { return { theme: s.theme, branches: s.branches, corner: s.corner, bend: s.bend, spacing: s.spacing, ...s.look }; }
 const MARGIN = 32;
 const PANEL_H = 330;
 const RAMP_LO = [238, 242, 253];
@@ -1801,13 +1955,16 @@ function spatialStep(pos, fromId, key) {
    sideways in its share of the circle (its slice, by leaf count). Tree: columns as wide as their widest node, and each
    node gets a band of rows at least its own height, with its children stacked inside. */
 const LAYOUT_GAP = 16;
-function layoutRadial(nodes, box) {
+/* Spacing, a percent of LAYOUT_GAP, widens every gap the layouts leave between nodes. */
+const SPACING_MIN = 50;
+const SPACING_MAX = 300;
+function layoutRadial(nodes, box, gap = LAYOUT_GAP) {
   const pos = {};
   const placed = [];
   const along = (b, c, s) => Math.abs(b.hw * c) + Math.abs(b.hh * s);
   const across = (b, c, s) => Math.abs(b.hw * s) + Math.abs(b.hh * c);
   // ponytail: each step checks every placed node, O(n²) per step; use a spatial index if maps reach thousands of nodes.
-  const clashes = (b, x, y) => placed.some((o) => Math.abs(pos[o].x - x) < box[o].hw + b.hw + LAYOUT_GAP / 2 && Math.abs(pos[o].y - y) < box[o].hh + b.hh + LAYOUT_GAP / 2);
+  const clashes = (b, x, y) => placed.some((o) => Math.abs(pos[o].x - x) < box[o].hw + b.hw + gap / 2 && Math.abs(pos[o].y - y) < box[o].hh + b.hh + gap / 2);
   const root = rootOf(nodes).id;
   pos[root] = { x: 0, y: 0, depth: 0 };
   placed.push(root);
@@ -1825,7 +1982,7 @@ function layoutRadial(nodes, box) {
       const out = isRoot ? -Math.PI / 2 : Math.atan2(p.y, p.x);
       const oc = Math.cos(out);
       const os = Math.sin(out);
-      const need = kids.reduce((t, k) => t + 2 * across(box[k.id], oc, os) + LAYOUT_GAP, 0);
+      const need = kids.reduce((t, k) => t + 2 * across(box[k.id], oc, os) + gap, 0);
       const fan = isRoot ? 2 * Math.PI : Math.min(Math.PI, Math.max(0.5, need / (along(box[id], oc, os) + 60)));
       const total = leafCount(nodes, id);
       let a = isRoot ? out : out - fan / 2;
@@ -1835,7 +1992,11 @@ function layoutRadial(nodes, box) {
         a += span;
         const c = Math.cos(ang);
         const s = Math.sin(ang);
-        let d = Math.max(along(box[id], c, s) + along(box[k.id], c, s) + LAYOUT_GAP, (2 * across(box[k.id], c, s) + LAYOUT_GAP) / Math.min(span, Math.PI));
+        // Far enough to clear the parent, and to give the label its width of arc. The arc need is capped: a wide label on a
+        // near-vertical spoke otherwise asks for its whole width across a narrow wedge and lands a screen away;
+        // the clash check below still steps it out if it really does hit a neighbour.
+        const clear = along(box[id], c, s) + along(box[k.id], c, s) + gap;
+        let d = Math.max(clear, Math.min(2 * clear, (2 * across(box[k.id], c, s) + gap) / Math.min(span, Math.PI)));
         // Anything still in the way (a wide label at a slant, a neighbour's subtree): step out until clear.
         while (clashes(box[k.id], p.x + d * c, p.y + d * s)) d += 8;
         pos[k.id] = { x: p.x + d * c, y: p.y + d * s, depth };
@@ -1847,7 +2008,7 @@ function layoutRadial(nodes, box) {
   }
   return pos;
 }
-function layoutTree(nodes, box) {
+function layoutTree(nodes, box, gap = LAYOUT_GAP) {
   const pos = {};
   const widest = [];
   const depthOf = {};
@@ -1856,13 +2017,13 @@ function layoutTree(nodes, box) {
     depthOf[id] = depth;
     widest[depth] = Math.max(widest[depth] ?? 0, box[id].hw);
     const kids = childrenOf(nodes, id).reduce((t, k) => t + measure(k.id, depth + 1), 0);
-    band[id] = Math.max(2 * box[id].hh + LAYOUT_GAP / 2, kids);
+    band[id] = Math.max(2 * box[id].hh + gap / 2, kids);
     return band[id];
   };
   measure(rootOf(nodes).id, 0);
   // Columns are left-aligned: each starts where the widest node of the one before ends.
   const colLeft = [0];
-  for (let d = 1; d < widest.length; d += 1) colLeft[d] = colLeft[d - 1] + 2 * widest[d - 1] + 3 * LAYOUT_GAP;
+  for (let d = 1; d < widest.length; d += 1) colLeft[d] = colLeft[d - 1] + 2 * widest[d - 1] + 3 * gap;
   const place = (id, top) => {
     const kids = childrenOf(nodes, id);
     const inner = kids.reduce((t, k) => t + band[k.id], 0);
@@ -1886,7 +2047,7 @@ function nodeScale(graph, n, sizeKey, sizeMin, sizeMax) {
 function nodeBox(n, scale, isCurrent, hasToggle) {
   const chars = Math.max(n.title.length, 8);
   const isRoot = n.parent === null;
-  const w = (isRoot ? chars * 9.6 + 44 : chars * 7.6 + 28) + (isCurrent ? 34 : 0) + (hasToggle ? 28 : 0);
+  const w = (isRoot ? chars * 9.6 + 44 : chars * 7.6 + 28) + (isCurrent ? 64 : 0) + (hasToggle ? 28 : 0);
   return { hw: w * scale / 2, hh: (isRoot ? 48 : 34) * scale / 2 };
 }
 /* Force view draws each node as a circle, Neo4j-style: this wide by depth, before any size scaling. */
@@ -1901,14 +2062,14 @@ function depthsOf(nodes) {
 }
 /* Runs the force simulation from start (id -> {x, y}) for some steps, cooling from alpha to 0; fixed ids hold still.
    Links pull like springs toward a rest length that fits both boxes, and every pair pushes apart, bigger nodes harder. */
-function forceRun(nodes, box, start, fixed, steps, alpha) {
+function forceRun(nodes, box, start, fixed, steps, alpha, gap = LAYOUT_GAP) {
   const ids = nodes.map((n) => n.id);
   const p = ids.map((id) => ({ x: start[id].x, y: start[id].y }));
   const b = ids.map((id) => box[id]);
   const at = Object.fromEntries(ids.map((id, i) => [id, i]));
   const links = nodes.filter((n) => n.parent !== null && n.parent in at).map((n) => [at[n.parent], at[n.id]]);
   const held = ids.map((id) => fixed.has(id));
-  const K = 140; // ponytail: O(n²) per step, fine to a few hundred nodes; a quadtree (Barnes–Hut) if maps get bigger
+  const K = 140 * Math.sqrt(gap / LAYOUT_GAP); // back to the spacing percent, so Force spreads as much as the others; ponytail: O(n²) per step, fine to a few hundred nodes; a quadtree (Barnes–Hut) if maps get bigger
   for (let step = 0; step < steps; step += 1) {
     const cool = alpha * (1 - step / steps);
     const f = p.map(() => ({ x: 0, y: 0 }));
@@ -1926,7 +2087,7 @@ function forceRun(nodes, box, start, fixed, steps, alpha) {
     links.forEach(([i, j]) => {
       const dx = p[j].x - p[i].x; const dy = p[j].y - p[i].y;
       const d = Math.hypot(dx, dy) || 0.01;
-      const rest = (Math.abs(dx) * (b[i].hw + b[j].hw) + Math.abs(dy) * (b[i].hh + b[j].hh)) / d + LAYOUT_GAP * 3;
+      const rest = (Math.abs(dx) * (b[i].hw + b[j].hw) + Math.abs(dy) * (b[i].hh + b[j].hh)) / d + gap * 3;
       const pull = (d - rest) * 0.08;
       f[i].x += dx / d * pull; f[i].y += dy / d * pull;
       f[j].x -= dx / d * pull; f[j].y -= dy / d * pull;
@@ -1944,12 +2105,12 @@ function forceRun(nodes, box, start, fixed, steps, alpha) {
 /* The settled Force layout, deterministic: starts from Radial, runs the simulation with the root pinned at the centre,
    then nudges apart boxes that still overlap. One result is remembered, because positions() runs several times per render. */
 let forceMemo = { key: null, pos: null };
-function layoutForce(nodes, box) {
-  const key = nodes.map((n) => n.id + '<' + n.parent + ':' + box[n.id].hw.toFixed(1) + ',' + box[n.id].hh.toFixed(1)).join('|');
+function layoutForce(nodes, box, gap = LAYOUT_GAP) {
+  const key = gap + '#' + nodes.map((n) => n.id + '<' + n.parent + ':' + box[n.id].hw.toFixed(1) + ',' + box[n.id].hh.toFixed(1)).join('|');
   if (forceMemo.key === key) return forceMemo.pos;
-  const start = layoutRadial(nodes, box);
+  const start = layoutRadial(nodes, box, gap);
   const root = nodes.find((n) => n.parent === null).id;
-  const run = forceRun(nodes, box, start, new Set([root]), 300, 1);
+  const run = forceRun(nodes, box, start, new Set([root]), 300, 1, gap);
   const ids = nodes.map((n) => n.id);
   const p = ids.map((id) => run[id]);
   const b = ids.map((id) => box[id]);
@@ -1958,8 +2119,8 @@ function layoutForce(nodes, box) {
     let moved = false;
     for (let i = 0; i < p.length; i += 1) {
       for (let j = i + 1; j < p.length; j += 1) {
-        const ox = b[i].hw + b[j].hw + LAYOUT_GAP / 2 - Math.abs(p[j].x - p[i].x);
-        const oy = b[i].hh + b[j].hh + LAYOUT_GAP / 2 - Math.abs(p[j].y - p[i].y);
+        const ox = b[i].hw + b[j].hw + gap / 2 - Math.abs(p[j].x - p[i].x);
+        const oy = b[i].hh + b[j].hh + gap / 2 - Math.abs(p[j].y - p[i].y);
         if (ox <= 0 || oy <= 0) continue;
         moved = true;
         const [ax, amt] = ox < oy ? ['x', ox] : ['y', oy];
@@ -2076,6 +2237,8 @@ class Component extends DCLogic {
     sizeOn: true,
     follow: true,
     fisheye: false,
+    ucOpen: true,
+    armNode: null,
     lensIdx: 2,
     zoom: 0.75,
     pan: { x: 0, y: 0 },
@@ -2114,7 +2277,7 @@ class Component extends DCLogic {
     openUrl: '',
     chartView: 'width',
     pinned: null,
-    chosen: [],
+    locked: [],
     frozenOrder: null,
     thermoId: null,
     pieEdit: false,
@@ -2302,6 +2465,7 @@ class Component extends DCLogic {
     this.srcUrl = url;
     super.setState({
       ...applyMeta(parsed.meta), nodes: parsed.nodes, currentId: parsed.root.id, dirOpen: { [parsed.root.id]: true },
+      pinned: this.state.layout === 'pie' ? parsed.root.id : this.state.pinned,
       selectedTag: Object.keys(parsed.meta.tagStyles)[0] ?? null, mapCollapsed: {}, refLoads: {}, filterTags: [], lastChild: {},
       history: { past: [], future: [], step: null }, dirty: false, loadError: null, mapName: name, savedName,
       fileUrl: url !== null && this.writableUrls.has(url) ? url : null,
@@ -2333,8 +2497,8 @@ class Component extends DCLogic {
   }
   metaOf() {
     const s = this.state;
-    return { dims: s.dims, colorDim: s.colorDim, colorMode: s.colorMode, colorLeft: s.colorLeft, colorRight: s.colorRight,
-      reverse: s.reverse, theme: s.theme, branches: s.branches, corner: s.corner, bend: s.bend, tagStyles: s.tagStyles };
+    return { dims: s.dims, modes: s.modes, colorDim: s.colorDim, colorMode: s.colorMode, colorLeft: s.colorLeft, colorRight: s.colorRight,
+      reverse: s.reverse, theme: s.theme, branches: s.branches, corner: s.corner, bend: s.bend, spacing: s.spacing, tagStyles: s.tagStyles };
   }
   /* The map views hide everything below a collapsed node; values still roll up from the full graph. */
   visibleGraph() {
@@ -2372,7 +2536,7 @@ class Component extends DCLogic {
     const fn = LAYOUTS[this.state.layout];
     if (!fn) throw new Error('bug: unknown layout ' + this.state.layout);
     const vis = this.visibleGraph();
-    const settled = fn(vis, this.layoutBoxes());
+    const settled = fn(vis, this.layoutBoxes(), this.gap());
     if (this.state.layout !== 'force' || !this.live) return settled;
     // Once a node has been dragged the graph is live: positions come from the running simulation. A node it hasn't
     // seen yet starts beside its parent, offset as in the settled layout, and springs into place.
@@ -2389,6 +2553,8 @@ class Component extends DCLogic {
     vis.forEach(place);
     return out;
   }
+  // Squared, so the slider is felt: the gaps are small next to the nodes, and Tree only leaves half of one between rows.
+  gap() { return LAYOUT_GAP * (lookOf(this.state).spacing / 100) ** 2; }
   /* Neo4j-style: dragging a node in Force pins it where it's dropped, and the rest springs around it. */
   startLive() {
     if (this.live) return;
@@ -2404,7 +2570,7 @@ class Component extends DCLogic {
       const vis = this.visibleGraph();
       const start = this.positions();
       const root = vis.find((n) => n.parent === null).id;
-      L.pos = forceRun(vis, this.layoutBoxes(), start, new Set([root, ...Object.keys(L.pins)]), 1, L.alpha);
+      L.pos = forceRun(vis, this.layoutBoxes(), start, new Set([root, ...Object.keys(L.pins)]), 1, L.alpha, this.gap());
       L.alpha *= 0.95;
       super.setState({ liveTick: (this.state.liveTick ?? 0) + 1 });
       this.raf = L.alpha > 0.01 || this.nodeDrag ? requestAnimationFrame(tick) : null;
@@ -2715,14 +2881,102 @@ class Component extends DCLogic {
     const next = new Map(ids.map((id, j) => [id, fitted[j]]));
     this.edit((s) => ({ nodes: s.nodes.map((n) => (next.has(n.id) && n[key] !== next.get(n.id) ? { ...n, [key]: next.get(n.id) } : n)) }), step);
   }
-  setColour(id, v, step = null) {
-    const val = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
-    const key = this.state.colorDim;
-    this.edit((s) => ({ nodes: s.nodes.map((n) => (n.id === id && n[key] !== val ? { ...n, [key]: val } : n)) }), step);
+  setColour(id, v, step = null) { this.setValues(id, { [this.state.colorDim]: v }, step); }
+  /* The one way a node's own values change (sliders, the value circle, the questionnaire's colour). Per dimension:
+     absolute sets just this node; relative also rescales its unlocked siblings in proportion so their total holds. */
+  setValues(id, vals, step = null) {
+    const g = this.graph();
+    this.edit((s) => {
+      let nodes = s.nodes;
+      Object.keys(vals).forEach((k) => {
+        const v = Math.round(Math.max(0, Math.min(1, vals[k])) * 100) / 100;
+        const n = byId(nodes, id);
+        const sibs = s.modes[k] === 'relative' && n.parent !== null ? childrenOf(nodes, n.parent).filter((x) => !x.readOnly) : [n];
+        // Locked siblings and those without a value of their own sit out; this node starts from the value it shows.
+        const raws = sibs.map((x) => (x.id === id ? (x[k] ?? effective(g, id, k).v ?? 0) : (s.locked.includes(x.id) ? null : x[k])));
+        const out = rebalance(raws, sibs.findIndex((x) => x.id === id), v);
+        const next = new Map(sibs.map((x, j) => [x.id, out[j]]));
+        nodes = nodes.map((x) => (next.has(x.id) && next.get(x.id) !== null && x[k] !== next.get(x.id) ? { ...x, [k]: next.get(x.id) } : x));
+      });
+      return { nodes };
+    }, step);
   }
-  chosenIndices(rows) { return rows.map((r, j) => (this.state.chosen.includes(r.node.slug) ? j : -1)).filter((j) => j >= 0); }
-  toggleChosen(id) { this.setState((s) => ({ chosen: s.chosen.includes(id) ? s.chosen.filter((x) => x !== id) : [...s.chosen, id] })); }
-  clearChosen() { this.setState({ chosen: [] }); }
+  /* The value circle: the arm's tip is the node's (x, y), centred on (0.5, 0.5). Dragging sets both through setValues,
+     so each dimension's absolute or relative mode applies. All of one drag is one undo step. */
+  armFromPointer(e) {
+    const r = this.arm.rect;
+    const R = r.width * 46 / 108; // the circle's radius on screen (the viewBox is 108 wide)
+    const v = (d) => Math.round(Math.max(0, Math.min(1, 0.5 + d / (2 * R))) * 100) / 100;
+    return [v(e.clientX - (r.left + r.width / 2)), v((r.top + r.height / 2) - e.clientY)];
+  }
+  armVals(cur) {
+    const s = this.state;
+    const g = this.graph();
+    const ex = effective(g, cur.id, 'x'); const ey = effective(g, cur.id, 'y');
+    const x = ex.v ?? 0.5; const y = ey.v ?? 0.5;
+    const tipX = (60 + (x - 0.5) * 92).toFixed(1); const tipY = (60 - (y - 0.5) * 92).toFixed(1);
+    const xName = dimName(s.dims, 'x'); const yName = dimName(s.dims, 'y');
+    const fmt = (e) => (e.v === null ? '—' : e.v.toFixed(2) + (e.derived ? '*' : ''));
+    const mode = (k, name) => ({
+      pressed: String(s.modes[k] === 'relative'),
+      text: s.modes[k] === 'relative' ? 'rel' : 'abs',
+      title: s.modes[k] === 'relative' ? name + ' is relative: changing it rescales unlocked siblings. Click for absolute.' : name + ' is absolute: each node is set on its own. Click for relative.',
+      style: s.modes[k] === 'relative' ? 'color: #1C3399; background: #E8EDFC' : 'color: var(--ink2)',
+      toggle: () => this.setState({ modes: { ...s.modes, [k]: s.modes[k] === 'relative' ? 'absolute' : 'relative' } })
+    });
+    const locked = s.locked.includes(cur.id);
+    const editable = !cur.readOnly;
+    return {
+      title: cur.title || 'New idea', xLabel: xName, yLabel: yName,
+      tipX, tipY, arm: 'M60 60L' + tipX + ' ' + tipY, cursor: editable ? 'crosshair' : 'not-allowed',
+      aria: xName + ' and ' + yName + ' of ' + (cur.title || 'New idea') + (editable ? '. Drag the arm, or use the arrow keys.' : ', read-only.'),
+      valueText: xName + ' ' + fmt(ex) + ', ' + yName + ' ' + fmt(ey),
+      pinX: mode('x', xName), pinY: mode('y', yName),
+      lock: {
+        pressed: String(locked), style: locked ? 'color: #1C3399; background: #E8EDFC' : 'color: var(--ink2); background: transparent',
+        icon: locked ? 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z' : 'M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5z',
+        title: locked ? 'Locked: keeps its values when siblings change. Click to unlock.' : 'Lock so relative changes and resizes leave it alone',
+        toggle: () => this.toggleLock(cur.id)
+      },
+      // The axis that sets colour shows the colour scale along it, 0 to 1 (left to right, or bottom to top).
+      colorAxis: !s.colorOn ? [] : Array.from({ length: 12 }, (_, k) => {
+        const a = 14 + k * 92 / 12; const b = a + 92 / 12 + 0.3; // a hair of overlap so no seams show
+        return { c: colorFor((k + 0.5) / 12, this.metaOf()), d: s.colorDim === 'x' ? 'M' + a.toFixed(1) + ' 60H' + b.toFixed(1) : 'M60 ' + (120 - a).toFixed(1) + 'V' + (120 - b).toFixed(1) };
+      }),
+      openSettings: () => this.setState({ settingsOpen: true, settingsTab: 'dimensions' }),
+      down: (e) => {
+        e.stopPropagation(); // not a pan or a node drag
+        if (!editable || e.button !== 0) return;
+        this.arm = { rect: e.currentTarget.getBoundingClientRect(), pointerId: e.pointerId, step: 'arm:' + (++this.stepSerial) };
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const [ax, ay] = this.armFromPointer(e);
+        this.setValues(cur.id, { x: ax, y: ay }, this.arm.step);
+      },
+      move: (e) => {
+        if (!this.arm || e.pointerId !== this.arm.pointerId) return;
+        const [ax, ay] = this.armFromPointer(e);
+        this.setValues(cur.id, { x: ax, y: ay }, this.arm.step);
+      },
+      up: (e) => { if (!this.arm || e.pointerId !== this.arm.pointerId) return; this.arm = null; this.endStep(); },
+      key: (e) => {
+        const d = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key];
+        if (!d || !editable) return;
+        e.preventDefault(); e.stopPropagation();
+        const c = (v) => Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
+        this.setValues(cur.id, { x: c(x + d[0]), y: c(y + d[1]) });
+      }
+    };
+  }
+  /* Who takes a border drag: the nearest unlocked sibling on each side. ponytail: if one side is all locked, borderResize
+     falls back to the column next to the border, locked or not; stop the drag there if that matters. */
+  takerIndices(rows, i) {
+    const free = (j) => !this.state.locked.includes(rows[j].node.slug);
+    let l = i; while (l >= 0 && !free(l)) l -= 1;
+    let r = i + 1; while (r < rows.length && !free(r)) r += 1;
+    return [l, r].filter((j) => j >= 0 && j < rows.length);
+  }
+  toggleLock(id) { this.setState((s) => ({ locked: s.locked.includes(id) ? s.locked.filter((x) => x !== id) : [...s.locked, id] })); }
+  clearLocks() { this.setState({ locked: [] }); }
   startDivider(i, rows, e) {
     if (e.pointerType === 'touch' || e.button) return;
     const chart = e.currentTarget.closest('[data-chart]');
@@ -2730,7 +2984,7 @@ class Component extends DCLogic {
     e.currentTarget.setPointerCapture(e.pointerId);
     this.drag = {
       type: 'divider', pointerId: e.pointerId, x0: e.clientX, width: chart.getBoundingClientRect().width - 8 * (rows.length - 1),
-      ids: rows.map((r) => r.node.slug), raws: rows.map((r) => r.importance), i, chosen: this.chosenIndices(rows), step: 'drag:' + (++this.stepSerial)
+      ids: rows.map((r) => r.node.slug), raws: rows.map((r) => r.importance), i, chosen: this.takerIndices(rows, i), step: 'drag:' + (++this.stepSerial)
     };
     e.preventDefault();
   }
@@ -2748,13 +3002,13 @@ class Component extends DCLogic {
     if (move === undefined) return;
     e.preventDefault();
     const raws = rows.map((r) => r.importance);
-    this.setSizes(rows.map((r) => r.node.slug), raws, borderResize(raws, i, move, this.chosenIndices(rows)));
+    this.setSizes(rows.map((r) => r.node.slug), raws, borderResize(raws, i, move, this.takerIndices(rows, i)));
   }
   startColumnDrag(id, v, order, draggable, e) {
     this.suppressClick = false;
     // Choosing happens on pointer down, because Ctrl-click on a Mac fires contextmenu with no click.
     if (e.ctrlKey || e.metaKey || e.shiftKey) {
-      if (draggable) this.toggleChosen(id);
+      if (draggable) this.toggleLock(id);
       this.suppressClick = true;
       return;
     }
@@ -2789,7 +3043,7 @@ class Component extends DCLogic {
   }
   onColumnKey(n, v, order, draggable, e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openColumn(n); return; }
-    if (e.key === 'l' || e.key === 'L') { e.preventDefault(); if (draggable) this.toggleChosen(n.id); return; }
+    if (e.key === 'l' || e.key === 'L') { e.preventDefault(); if (draggable) this.toggleLock(n.id); return; }
     const step = e.shiftKey ? 0.01 : 0.05;
     const d = { ArrowUp: step, ArrowDown: -step }[e.key];
     if (d === undefined || !draggable) return;
@@ -2829,7 +3083,7 @@ class Component extends DCLogic {
     e.currentTarget.setPointerCapture(e.pointerId);
     this.drag = {
       type: 'pieEdge', pointerId: e.pointerId, cx, cy, prev: Math.atan2(e.clientX - cx, cy - e.clientY), turned: 0,
-      ids: rows.map((x) => x.node.slug), raws: rows.map((x) => x.importance), i, chosen: this.chosenIndices(rows), span, step: 'drag:' + (++this.stepSerial)
+      ids: rows.map((x) => x.node.slug), raws: rows.map((x) => x.importance), i, chosen: this.takerIndices(rows, i), span, step: 'drag:' + (++this.stepSerial)
     };
     e.preventDefault();
   }
@@ -2914,7 +3168,8 @@ class Component extends DCLogic {
     const val = (v) => v.toFixed(2);
     const colorName = dimName(s.dims, s.colorDim);
     const sizeName = dimName(s.dims, otherDim(s.colorDim));
-    const parts = partition(tree, values).filter((p) => p.depth >= 1);
+    const parts = partition(tree, values, s.frozenOrder).filter((p) => p.depth >= 1); // a drag holds the order still
+    const order = parts.map((p) => p.node.slug);
     const nRings = Math.max(1, ...parts.map((p) => p.depth));
     const PIE_C = 260;
     const PIE_INNER = 72;
@@ -2943,10 +3198,10 @@ class Component extends DCLogic {
         key: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onAdd(); } }
       });
       // Inner slices that share an edge get a move handle there: the "+" sits inward and the handle outward along that edge.
-      const sibRows = factRows(hParent, values);
+      const sibRows = factRows(hParent, values, s.frozenOrder);
       const k = sibRows.findIndex((r) => r.node.slug === hn.slug);
       const movesAt = { start: k > 0, end: k >= 0 && k < sibRows.length - 1 };
-      const parentPart = partition(tree, values).find((p) => p.node.slug === hParent.slug);
+      const parentPart = partition(tree, values, s.frozenOrder).find((p) => p.node.slug === hParent.slug);
       const span = parentPart ? parentPart.x1 - parentPart.x0 : 1;
       const step = (d) => Math.round(Math.max(0, Math.min(1, hn.v + d)) * 1000) / 1000;
       const sibling = (angle, label, d, moves) => ctl(piePoint(moves ? rm - 15 : rm, angle), label, () => this.openAdd(hParent.slug, step(d)));
@@ -2969,32 +3224,34 @@ class Component extends DCLogic {
     const slices = parts.map((p) => {
       const n = p.node;
       const [r0, r1] = ringOf(p.depth);
-      const isChosen = s.chosen.includes(n.slug);
+      const isLocked = s.locked.includes(n.slug);
       const isSelected = pinnedOk && n.slug === cur.id;
       const v = values.get(n.slug);
       const info = (n.text || 'New idea') + ': ' + Math.round(v.share * 100) + '% of ' + sizeName + ', ' + colorName + ' ' + val(v.v);
       const hovered = s.hover === n.slug;
+      const draggable = editable && !n.readOnly;
       return {
-        slug: n.slug, text: n.text, depth: p.depth, span: p.x1 - p.x0, isChosen, isSelected, info,
+        slug: n.slug, text: n.text, depth: p.depth, span: p.x1 - p.x0, isLocked, isSelected, info,
         ctls: hovered ? hoverCtls : [], moves: hovered ? hoverMoves : [],
         d: arc(PIE_C, PIE_C, r0, r1, p.x0 * 2 * Math.PI, p.x1 * 2 * Math.PI),
-        fill: colorFor(v.v, meta), fillOpacity: isChosen ? 0.65 : 1,
-        stroke: isSelected || hovered ? 'var(--ink)' : isChosen ? 'var(--ink2)' : 'var(--card)',
-        sw: isSelected ? 3.5 : hovered || isChosen ? 2 : 1.5, dash: isChosen ? '6 4' : 'none',
+        fill: colorFor(v.v, meta), fillOpacity: isLocked ? 0.65 : 1,
+        stroke: isSelected || hovered ? 'var(--ink)' : isLocked ? 'var(--ink2)' : 'var(--card)',
+        sw: isSelected ? 3.5 : hovered || isLocked ? 2 : 1.5, dash: isLocked ? '6 4' : 'none',
         op: fadeFor(m, n.slug),
         menu: (e) => { if (e.ctrlKey) e.preventDefault(); },
-        down: (e) => { this.suppressClick = !!(e.ctrlKey || e.metaKey || e.shiftKey); if (this.suppressClick && !n.readOnly) this.toggleChosen(n.slug); },
+        // Dragging a slice up or down sets its colour value, as dragging a bar column does.
+        cursor: draggable ? 'ns-resize' : 'pointer',
+        down: (e) => this.startColumnDrag(n.slug, v.v, order, draggable, e),
+        move: (e) => this.moveColumnDrag(e), up: (e) => this.endColumnDrag(e),
         pick: () => this.onColumnClick(n.n),
-        key: (e) => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openColumn(n.n); }
-          if ((e.key === 'l' || e.key === 'L') && !n.readOnly) { e.preventDefault(); this.toggleChosen(n.slug); }
-        },
-        enter: () => this.pieEnter(n.slug), leave: () => this.pieLeave()
+        key: (e) => this.onColumnKey(n.n, v.v, order, draggable, e),
+        enter: () => this.pieEnter(n.slug), leave: () => this.pieLeave(),
+        blur: () => { this.pieLeave(); this.onColumnBlur(); }
       };
     });
     return {
       slices, has: slices.length > 0,
-      hatches: slices.filter((x) => x.isChosen).map((x) => ({ d: x.d })),
+      hatches: slices.filter((x) => x.isLocked).map((x) => ({ d: x.d })),
       // A label only where its text fits along the slice.
       labels: parts.filter((p) => (p.x1 - p.x0) * 2 * Math.PI * ((ringOf(p.depth)[0] + ringOf(p.depth)[1]) / 2) >= 36).map((p) => {
         const [r0, r1] = ringOf(p.depth);
@@ -3120,14 +3377,14 @@ class Component extends DCLogic {
       const c = r.node;
       const draggable = editable;
       const dividerDraggable = editable && i < rows.length - 1;
-      const isChosen = s.chosen.includes(c.slug);
+      const isLocked = s.locked.includes(c.slug);
       return {
         isSelected: pinnedOk && c.slug === cur.id,
         slug: c.slug, text: c.text || 'New idea', grow: r.share.toFixed(5), pct: String(Math.round(r.share * 100)), signed: val(r.v),
         aria: c.text + ': ' + Math.round(r.share * 100) + '% of ' + sizeName + ', ' + colorName + ' ' + val(r.v) + '. Press Enter to open' +
-          (draggable ? ', up and down arrows to change ' + colorName + ', L to choose it to take resizes' : '') + '.' + (isChosen ? ' Chosen: takes resizes.' : ''),
-        isChosen, pressed: String(isChosen), canDrag: String(draggable),
-        op: fadeFor(m, c.slug) * (isChosen ? 0.8 : 1), isArea, isFilled: !isArea, up2: r.impact >= 0, down2: r.impact < 0, barPct: Math.max(Math.abs(r.impact) * 100, 1.5).toFixed(1),
+          (draggable ? ', up and down arrows to change ' + colorName + ', L to lock it' : '') + '.' + (isLocked ? ' Locked: keeps its values when others change.' : ''),
+        isLocked, pressed: String(isLocked), canDrag: String(draggable),
+        op: fadeFor(m, c.slug) * (isLocked ? 0.8 : 1), isArea, isFilled: !isArea, up2: r.impact >= 0, down2: r.impact < 0, barPct: Math.max(Math.abs(r.impact) * 100, 1.5).toFixed(1),
         fill: colorFor(r.v, meta), bg: isArea ? 'transparent' : colorFor(r.v, meta), ink: textOn(colorFor(r.v, meta)),
         height: s.chartView === 'tall' ? (28 + 72 * (biggest === 0 ? 1 : r.importance / biggest)) + '%' : '100%',
         born: String(c.slug === s.bornId), cursor: draggable ? 'ns-resize' : 'pointer',
@@ -3149,7 +3406,7 @@ class Component extends DCLogic {
     const kidVals = childrenOf(nodes, cur.id).map((k) => effective(nodes, k.id, s.colorDim).v).filter((x) => x !== null);
     const mean = kidVals.length ? kidVals.reduce((a, b) => a + b, 0) / kidVals.length : null;
     const canCommit = s.draftText.trim() !== '';
-    const chosenCount = s.chosen.filter((x) => nodes.some((n) => n.id === x)).length;
+    const lockedCount = s.locked.filter((x) => nodes.some((n) => n.id === x)).length;
     const DEPTH_ROW = 30;
     const dividerPx = 8 * Math.max(rows.length - 1, 0);
     const cells = depthCells(rows, values).map((d) => ({
@@ -3157,11 +3414,11 @@ class Component extends DCLogic {
       width: 'calc((100% - ' + dividerPx + 'px) * ' + (+d.w.toFixed(5)) + ' - 1px)',
       top: d.row * DEPTH_ROW, height: DEPTH_ROW - 2, bg: colorFor(d.v, meta), fg: textOn(colorFor(d.v, meta)),
       title: d.node.text + ' (' + val(d.v) + ')', text: d.w > 0.05 ? d.node.text : '',
-      op: fadeFor(m, d.node.slug), isChosen: s.chosen.includes(d.node.slug), pressed: String(s.chosen.includes(d.node.slug)),
+      op: fadeFor(m, d.node.slug), isLocked: s.locked.includes(d.node.slug), pressed: String(s.locked.includes(d.node.slug)),
       menu: (e) => { if (e.ctrlKey) e.preventDefault(); },
       // Choosing happens on pointer down, because Ctrl-click on a Mac fires contextmenu with no click.
-      down: (e) => { this.suppressClick = !!(e.ctrlKey || e.metaKey || e.shiftKey); if (this.suppressClick && !d.node.readOnly) this.toggleChosen(d.node.slug); },
-      key: (e) => { if ((e.key === 'l' || e.key === 'L') && !d.node.readOnly) { e.preventDefault(); this.toggleChosen(d.node.slug); } },
+      down: (e) => { this.suppressClick = !!(e.ctrlKey || e.metaKey || e.shiftKey); if (this.suppressClick && !d.node.readOnly) this.toggleLock(d.node.slug); },
+      key: (e) => { if ((e.key === 'l' || e.key === 'L') && !d.node.readOnly) { e.preventDefault(); this.toggleLock(d.node.slug); } },
       open: () => this.onColumnClick(d.node.n)
     }));
     const depthRows = cells.reduce((n, d) => Math.max(n, d.top / DEPTH_ROW + 1), 0);
@@ -3212,14 +3469,14 @@ class Component extends DCLogic {
         thermo: thermoAt < 0 ? { has: false, left: '0', top: '50', label: '', side: 'left' } : {
           has: true, left: (thermoLeft * 100).toFixed(2), top: ((1 - rows[thermoAt].v) * 100).toFixed(1), label: val(rows[thermoAt].v), side: thermoLeft > 0.85 ? 'right' : 'left'
         },
-        hasChosen: chosenCount > 0, noChosen: chosenCount === 0, clearChosen: () => this.clearChosen(),
-        chosenText: chosenCount + ' chosen · a resize changes the chosen columns on each side of the border, or the column next to it',
+        hasLocked: lockedCount > 0, noLocked: lockedCount === 0, clearLocks: () => this.clearLocks(),
+        lockedText: lockedCount + ' locked · locked nodes keep their values; resizes and relative changes go to the others',
         fillDir: 'column', fillPad: '8px', fillAlign: 'stretch',
         depth: { has: cells.length > 0, gutter: editable ? 56 : 0, height: depthRows * DEPTH_ROW, cells },
         views: [['width', 'Width only'], ['tall', 'Wide and tall'], ['area', 'Area is the score']].map(([id, label]) => ({
           id, label, pressed: String(s.chartView === id), style: seg(s.chartView === id), pick: () => this.setState({ chartView: id })
         })),
-        hint: editable ? 'Drag a divider for ' + sizeName + ' · drag up or down for ' + colorName + ' · click to open · Ctrl or ⌘-click to choose what a resize changes'
+        hint: editable ? 'Drag a divider for ' + sizeName + ' · drag up or down for ' + colorName + ' · click to open · Ctrl or ⌘-click to lock'
           : 'Width is ' + sizeName + ' · colour is ' + colorName + ' · click a column to open it'
       }
     };
@@ -3350,7 +3607,7 @@ class Component extends DCLogic {
         inputSize: String(Math.max(8, label.length + 1)),
         body,
         wrap: 'left: ' + p.x.toFixed(1) + 'px; top: ' + p.y.toFixed(1) + 'px; transform: translate(-50%, -50%) scale(' + scale.toFixed(3) + '); opacity: ' + opacity.toFixed(2) + '; z-index: ' + (isCurrent ? 50 : 10) +
-          '; margin-left: ' + (((isCurrent ? 34 : 0) + (kidCount > 0 ? 28 : 0)) / 2) + 'px' + (this.live ? '; transition: opacity .35s ease' : '') +
+          '; margin-left: ' + (((isCurrent ? 64 : 0) + (kidCount > 0 ? 28 : 0)) / 2) + 'px' + (this.live ? '; transition: opacity .35s ease' : '') +
           (ball && !s.fisheye ? '; cursor: grab; touch-action: none' : ''),
         down: (e) => {
           if (!ball || s.fisheye || e.button !== 0) return;
@@ -3385,6 +3642,11 @@ class Component extends DCLogic {
         toggle: () => (unloaded ? this.loadRef(n.parent, n.source) : this.toggleMapNode(n.id)),
         select: () => { if (Date.now() - (this.draggedAt ?? 0) > 250) this.setState({ currentId: n.id }); },
         addVis: n.readOnly ? 'visibility: hidden' : 'visibility: visible',
+        armOpen: isCurrent && s.armNode === n.id,
+        armScale: (1 / ((s.fisheye ? 1 : s.zoom) * scale)).toFixed(3), // the same size on screen at any zoom
+        armBg: isCurrent && s.armNode === n.id ? '#2A4BD7' : 'var(--card)',
+        armFg: isCurrent && s.armNode === n.id ? '#FFFFFF' : '#2A4BD7',
+        toggleArm: () => this.setState({ armNode: s.armNode === n.id ? null : n.id }),
         addChild: () => this.addChild(n.id),
         onTitle: (e) => this.patchNode(n.id, { title: e.target.value }, 'title:' + n.id),
         onFocus: (e) => e.target.select(),
@@ -3419,7 +3681,7 @@ class Component extends DCLogic {
         clear: () => this.patchNode(cur.id, { [key]: null }),
         barW: eff.v === null ? '0%' : Math.round(eff.v * 100) + '%',
         barFill: eff.derived ? 'repeating-linear-gradient(135deg, #2A4BD7 0 3px, #E3E8FB 3px 6px)' : '#2A4BD7',
-        onRange: (e) => this.patchNode(cur.id, { [key]: Number(e.target.value) }, 'range:' + key + cur.id),
+        onRange: (e) => this.setValues(cur.id, { [key]: Number(e.target.value) }, 'range:' + key + cur.id),
       };
     });
     const refStatus = {
@@ -3611,7 +3873,9 @@ class Component extends DCLogic {
         label: o.label, icon: o.icon, pressed: o.id === s.layout, style: segStyle(o.id === s.layout),
         pick: () => {
           const v = o.id;
-          this.setState(!(v in LAYOUTS) ? { layout: v } : { layout: v, pan: { x: 0, y: 0 }, mapCollapsed: this.revealed(s.currentId, s.mapCollapsed) }, () => { if (v in LAYOUTS) this.fit(); });
+          // The pie starts pinned where you are; Pin still toggles it.
+          const pin = v === 'pie' && !s.nodes.some((n) => n.id === s.pinned) ? { pinned: s.currentId } : {};
+          this.setState(!(v in LAYOUTS) ? { layout: v, ...pin } : { layout: v, pan: { x: 0, y: 0 }, mapCollapsed: this.revealed(s.currentId, s.mapCollapsed) }, () => { if (v in LAYOUTS) this.fit(); });
         }
       })),
       // The canvas ref has to come through renderVals: the runtime never looks names up on the component itself.
@@ -3687,6 +3951,10 @@ class Component extends DCLogic {
       onPanEnd: () => { if (this.drag === null) return; this.drag = null; this.setState({ dragging: false }); },
       edges,
       nodes: viewNodes,
+      arm: this.armVals(cur),
+      ucOpen: s.ucOpen,
+      ucClosed: !s.ucOpen,
+      toggleUc: () => this.setState({ ucOpen: !s.ucOpen }),
 
       zoomLabel: s.fisheye ? 'Lens ×' + lensK : Math.round(s.zoom * 100) + '%',
       zoomInAria: s.fisheye ? 'More magnification' : 'Zoom in',
@@ -3773,7 +4041,6 @@ class Component extends DCLogic {
       })),
       settingsTabLabel: settingsTabById(s.settingsTab).label,
       tabDimensions: s.settingsTab === 'dimensions',
-      tabEncoding: s.settingsTab === 'encoding',
       tabTags: s.settingsTab === 'tags',
       tabTheme: s.settingsTab === 'theme',
       themeVars: '--bg: ' + theme.bg + '; --card: ' + theme.card + '; --ink: ' + theme.ink + '; --rule: ' + theme.rule + '; --ink2: ' + theme.ink2 + '; color: var(--ink)',
@@ -3781,8 +4048,23 @@ class Component extends DCLogic {
         try { window.localStorage.setItem('tree.drawer', v); } catch (e) { /* private mode: the choice lasts this visit */ }
         this.setState({ drawer: v }, () => { if (s.layout in LAYOUTS) this.fit(); });
       }),
+      dimModeOpts: Object.fromEntries(['x', 'y'].map((k) => [k, this.segs([{ value: 'absolute', label: '💪 Absolute' }, { value: 'relative', label: '🤷‍♂️ Relative' }], s.modes[k], (v) => this.setState({ modes: { ...s.modes, [k]: v } }))
+        .map((o) => ({ ...o, title: o.value === 'absolute' ? 'Each child is set on its own' : 'Changing a child rescales its unlocked siblings' }))])),
+      // Each dimension is shown as colour or size; picking one for a dimension gives the other dimension the other.
+      dispOpts: Object.fromEntries(['x', 'y'].map((k) => {
+        const isColor = s.colorDim === k;
+        const on = isColor ? s.colorOn : s.sizeOn;
+        return [k, {
+          isColor, isSize: !isColor, on: String(on), track: switchTrack(on), knob: switchKnob(on),
+          aria: (on ? 'Hide ' : 'Show ') + dimName(s.dims, k) + ' as ' + (isColor ? 'colour' : 'size'),
+          toggle: () => this.setState(isColor ? { colorOn: !s.colorOn } : { sizeOn: !s.sizeOn }),
+          opts: this.segs([{ value: 'color', label: 'Color' }, { value: 'size', label: 'Size' }], isColor ? 'color' : 'size', (v) => this.setState({ colorDim: v === 'color' ? k : otherDim(k) }))
+        }];
+      })),
       branchOpts: this.segs(BRANCH_STYLES, look.branches, (v) => this.setLook('branches', v)),
       isElbows: look.branches === 'elbows',
+      spacing: look.spacing, spacingMin: SPACING_MIN, spacingMax: SPACING_MAX, spacingLabel: look.spacing + '%',
+      onSpacing: (e) => this.setLook('spacing', Number(e.target.value)),
       isCurves: look.branches === 'curves',
       bend: look.bend,
       bendLabel: look.bend === 0 ? 'Straight' : look.bend + '%',
@@ -3793,9 +4075,9 @@ class Component extends DCLogic {
       onCorner: (e) => this.setLook('corner', Number(e.target.value)),
       themeOpts: THEMES.map((t) => ({
         label: t.label, aria: t.label + ' theme', pressed: t.id === look.theme, pick: () => this.setLook('theme', t.id),
-        segStyle: segStyle(t.id === look.theme),
-        // Half page colour, half text colour, so each theme reads at a glance.
-        dot: 'background: linear-gradient(135deg, ' + t.bg + ' 50%, ' + t.ink + ' 50%); border: 1px solid ' + t.rule,
+        chip: t.id === look.theme ? 'background: var(--rule); color: var(--ink)' : 'background: transparent; color: var(--ink2)',
+        // Left half page colour, right half text colour, so each theme reads at a glance.
+        dot: 'background: linear-gradient(90deg, ' + t.bg + ' 50%, ' + t.ink + ' 50%); border: 1.5px solid ' + t.ink2,
         style: 'background: ' + t.bg + '; color: ' + t.ink + '; border: ' + (t.id === look.theme ? '2px solid #2A4BD7' : '1px solid ' + t.rule),
         swatch: 'background: ' + t.card + '; border: 1px solid ' + t.rule
       })),
