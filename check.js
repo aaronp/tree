@@ -283,6 +283,71 @@ test('every theme renders, and sets the page colours', () => {
   }
 });
 
+test('Sankey draws a bar per node and a band per link, and a click opens that node', () => {
+  const c = boot(SMALL);
+  c.setState({ layout: 'sankey' });
+  const v = c.renderVals();
+  assert.deepEqual(unresolved(v, c), []);
+  const n = c.graph().length;
+  assert.equal(v.sankey.bars.length, n);
+  assert.equal(v.sankey.links.length, n - 1);
+  assert.ok([...v.sankey.links.map((l) => l.d), ...v.sankey.bars.map((b) => b.y + b.h)].every((x) => !String(x).includes('NaN')));
+  const kid = c.graph().find((x) => x.parent !== null && c.graph().some((y) => y.parent === x.id));
+  v.sankey.bars.find((b) => b.info.startsWith(kid.title)).pick();
+  assert.equal(c.state.currentId, kid.id);
+  c.setState({ currentId: c.graph().find((x) => !c.graph().some((y) => y.parent === x.id)).id });
+  assert.equal(c.renderVals().sankey.empty, true);
+});
+
+test('Force lays every node out without overlaps, the same way each time', () => {
+  const c = boot(SMALL);
+  c.setState({ layout: 'force' });
+  const pos = c.positions();
+  const box = c.layoutBoxes();
+  const ids = Object.keys(pos);
+  assert.equal(ids.length, c.visibleGraph().length);
+  for (const a of ids) for (const b of ids) {
+    if (a >= b) continue;
+    const overlap = Math.abs(pos[a].x - pos[b].x) < box[a].hw + box[b].hw && Math.abs(pos[a].y - pos[b].y) < box[a].hh + box[b].hh;
+    assert.ok(!overlap, a + ' overlaps ' + b);
+  }
+  const root = c.visibleGraph().find((n) => n.parent === null).id;
+  assert.deepEqual([pos[root].x, pos[root].y], [0, 0]);
+  assert.deepEqual(c.positions(), pos);
+  assert.deepEqual(unresolved(c.renderVals(), c), []);
+});
+
+test('every branch style draws Radial and Tree, and round-trips through front matter', () => {
+  for (const b of ['curves', 'elbows', 'lines']) {
+    for (const layout of ['radial', 'tree', 'force']) {
+      const c = boot(SMALL);
+      c.setState({ branches: b, layout, settingsOpen: true, settingsTab: 'theme' });
+      const v = c.renderVals();
+      assert.deepEqual(unresolved(v, c), [], b + ' ' + layout);
+      assert.ok(v.edges.length > 0 && v.edges.every((e) => /^M[-\d.]+ [-\d.]+[CLH]/.test(e.d) && !e.d.includes('NaN')), b + ' ' + layout);
+    }
+    const text = serializeMap({ meta: { ...DEFAULT_META, branches: b }, nodes: parseMap(SMALL).nodes });
+    assert.equal(parseMap(text).meta.branches, b);
+  }
+  assert.throws(() => parseMap('---\nbranches: wiggly\n---\n# R\n'), /branches must be one of/);
+  for (const corner of [0, 16, 60]) {
+    for (const layout of ['radial', 'tree']) {
+      const c = boot(SMALL);
+      c.setState({ branches: 'elbows', corner, layout });
+      assert.ok(c.renderVals().edges.every((e) => !e.d.includes('NaN')), corner + ' ' + layout);
+    }
+    assert.equal(parseMap(serializeMap({ meta: { ...DEFAULT_META, corner }, nodes: parseMap(SMALL).nodes })).meta.corner, corner);
+  }
+  assert.throws(() => parseMap('---\ncorner: 99\n---\n# R\n'), /corner must be/);
+  for (const bend of [0, 50, 100]) {
+    const c = boot(SMALL);
+    c.setState({ branches: 'curves', bend, layout: 'radial' });
+    assert.ok(c.renderVals().edges.every((e) => !e.d.includes('NaN')), String(bend));
+    assert.equal(parseMap(serializeMap({ meta: { ...DEFAULT_META, bend }, nodes: parseMap(SMALL).nodes })).meta.bend, bend);
+  }
+  assert.throws(() => parseMap('---\nbend: 101\n---\n# R\n'), /bend must be/);
+});
+
 test('?theme= overrides the map theme without saving it', () => {
   location.search = '?theme=night';
   const c = boot(SMALL);
@@ -457,6 +522,40 @@ test('Save writes back only to a map its server marked writable', async () => {
     c.openText('# Other\n', 'other', { force: true });
     assert.equal(c.state.fileUrl, null);
   } finally { globalThis.fetch = realFetch; }
+});
+
+test('the URL carries the view and look, and a copied URL opens the same way', () => {
+  location.search = '?src=m.md&view=force&theme=night&branches=elbows&corner=30&fisheye=1&lens=5&follow=0&color=0&size=0';
+  const c = boot(SMALL);
+  assert.equal(c.state.layout, 'force');
+  assert.deepEqual([c.state.fisheye, c.state.lensIdx, c.state.follow, c.state.colorOn, c.state.sizeOn], [true, 3, false, false, false]);
+  const v = c.renderVals();
+  assert.ok(v.themeVars.includes('--bg: #101216'));
+  assert.equal(c.metaOf().theme, 'paper'); // a link's look isn't saved into the map
+  assert.ok(v.hasThemeNote);
+  location.search = '?src=m.md'; c.componentDidUpdate();
+  const written = new URLSearchParams(replaced[replaced.length - 1].split('#')[0]);
+  assert.deepEqual(Object.fromEntries(written), { src: 'm.md', view: 'force', theme: 'night', branches: 'elbows', corner: '30', fisheye: '1', lens: '5', follow: '0', color: '0', size: '0' });
+  c.setLook('branches', 'curves'); // picking in Settings changes the map and the URL
+  assert.equal(c.metaOf().branches, 'curves');
+  location.search = replaced[replaced.length - 1]; c.componentDidUpdate();
+  const after = new URLSearchParams(replaced[replaced.length - 1]);
+  assert.equal(after.get('branches'), 'curves'); assert.equal(after.get('bend'), '50'); assert.equal(after.get('corner'), null);
+  location.search = '';
+  c.openText('---\ntheme: slate\n---\n# Other\n', 'other', { force: false });
+  assert.ok(c.renderVals().themeVars.includes('--bg: #EDF0F4'), 'another map shows its own theme');
+  location.search = '?theme=bogus&lens=7&fisheye=yes';
+  const d = boot(SMALL);
+  location.search = '';
+  assert.deepEqual([d.state.look, d.state.lensIdx, d.state.fisheye], [{}, 2, false]);
+  location.search = '';
+});
+
+test('the view buttons cover every view and switch to it', () => {
+  const c = boot(SMALL);
+  const v = c.renderVals();
+  assert.equal(v.viewOpts.length, 8);
+  for (const [i, o] of v.viewOpts.entries()) { o.pick(); assert.ok(c.renderVals().viewOpts[i].pressed, o.label); }
 });
 
 test('?view= picks the starting view', () => {

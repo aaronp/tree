@@ -45,7 +45,7 @@ details[open]>summary{border-color:#2A4BD7!important}
 </helmet>
 <div style="height: 100vh; min-height: 640px; display: flex; flex-direction: column; background: var(--bg); {{themeVars}}">
 
-  <header style="flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--rule); position: relative; z-index: 5">
+  <header style="flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--rule); position: relative; z-index: 5">
     <div style="display: flex; align-items: center; gap: 10px; margin-right: 6px">
       <svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="#17181C" stroke-width="1.6" aria-hidden="true"><circle cx="15" cy="15" r="4.5"></circle><circle cx="15" cy="4" r="2.5"></circle><circle cx="25" cy="21" r="2.5"></circle><circle cx="5" cy="21" r="2.5"></circle><path d="M15 10.5V6.5M19 17.5l3.8 2.2M11 17.5l-3.8 2.2"></path></svg>
       <div style="display: flex; flex-direction: column">
@@ -54,20 +54,22 @@ details[open]>summary{border-color:#2A4BD7!important}
       </div>
     </div>
 
-    <label style="display: flex; align-items: center; gap: 8px">
-      <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">View</span>
-      <span style="position: relative; display: inline-flex; align-items: center">
-        <select value="{{layout}}" onChange="{{onLayout}}" style="appearance: none; -webkit-appearance: none; height: 34px; padding: 0 34px 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer">
-          <option value="radial">Radial</option>
-          <option value="tree">Tree</option>
-          <option value="directory">Directory</option>
-          <option value="questionnaire">Questionnaire</option>
-          <option value="pie">Pie</option>
-          <option value="compare">Compare</option>
-        </select>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A4D55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 11px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg>
-      </span>
-    </label>
+    <div style="display: flex; gap: 6px">
+    <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 9px">
+      <sc-for list="{{viewOpts}}" as="o" hint-placeholder-count="8">
+        <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" aria-label="{{o.label}}" title="{{o.label}}" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 30px; border: 0; border-radius: 7px; {{o.style}}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"></path></svg>
+        </button>
+      </sc-for>
+    </div>
+    <div role="group" aria-label="Theme" style="display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 9px">
+      <sc-for list="{{themeOpts}}" as="t" hint-placeholder-count="4">
+        <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" aria-label="{{t.aria}}" title="{{t.aria}}" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 7px; {{t.segStyle}}">
+          <span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; {{t.dot}}"></span>
+        </button>
+      </sc-for>
+    </div>
+    </div>
 
     <sc-if value="{{isMap}}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; gap: 6px">
@@ -120,8 +122,8 @@ details[open]>summary{border-color:#2A4BD7!important}
       </div>
     </details>
     <div style="display: flex; align-items: center; gap: 2px">
-      <button class="ghost" onClick="{{onUndo}}" disabled="{{noUndo}}" aria-label="Undo" title="Undo (⌘Z)" style="width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; font-size: 17px; color: var(--ink2); opacity: {{undoOpacity}}">↶</button>
-      <button class="ghost" onClick="{{onRedo}}" disabled="{{noRedo}}" aria-label="Redo" title="Redo (⌘⇧Z)" style="width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; font-size: 17px; color: var(--ink2); opacity: {{redoOpacity}}">↷</button>
+      <button class="ghost" onClick="{{onUndo}}" disabled="{{noUndo}}" aria-label="Undo" title="Undo (⌘Z)" style="width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; font-size: 17px; color: var(--ink2); opacity: {{undoOpacity}}; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
+      <button class="ghost" onClick="{{onRedo}}" disabled="{{noRedo}}" aria-label="Redo" title="Redo (⌘⇧Z)" style="width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; font-size: 17px; color: var(--ink2); opacity: {{redoOpacity}}; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
     </div>
 
     <button onClick="{{toggleSettings}}" aria-expanded="{{settingsOpen}}" style="display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 12px; border: 1px solid; border-radius: 999px; font-size: 13px; font-weight: 500; {{settingsBtnStyle}}">
@@ -438,6 +440,28 @@ details[open]>summary{border-color:#2A4BD7!important}
           <p style="margin: 0; font-size: 14px; color: var(--ink2)">{{chart.emptyText}}</p>
         </sc-if>
         </sc-if>
+        <sc-if value="{{isSankey}}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{sankey.has}}" hint-placeholder-val="{{ true }}">
+            <section aria-label="Sankey" style="background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; overflow-x: auto">
+              <div style="position: relative; max-width: {{sankey.width}}px">
+              <svg viewBox="{{sankey.viewBox}}" role="img" aria-label="Sankey of this branch" style="width: 100%; height: auto; display: block; overflow: visible">
+                <sc-for list="{{sankey.links}}" as="l" hint-placeholder-count="6">
+                  <path d="{{l.d}}" style="fill: {{l.fill}}; fill-opacity: {{l.op}}; stroke: none"><title>{{l.title}}</title></path>
+                </sc-for>
+                <sc-for list="{{sankey.bars}}" as="b" hint-placeholder-count="6">
+                  <rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="2" onClick="{{b.pick}}" style="cursor: {{b.cursor}}; opacity: {{b.op}}; fill: {{b.fill}}; stroke: {{b.stroke}}; stroke-width: {{b.sw}}"><title>{{b.info}}</title></rect>
+                </sc-for>
+              </svg>
+              <sc-for list="{{sankey.labels}}" as="b" hint-placeholder-count="6">
+                <button class="ghost" onClick="{{b.pick}}" title="{{b.info}}" style="position: absolute; left: {{b.left}}%; top: {{b.top}}%; transform: translateY(-50%); max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; padding: 0 3px; border-radius: 4px; background: color-mix(in srgb, var(--card) 80%, transparent); font-size: 12px; font-weight: {{b.weight}}; color: var(--ink); cursor: {{b.cursor}}; opacity: {{b.op}}">{{b.label}}</button>
+              </sc-for>
+              </div>
+            </section>
+          </sc-if>
+          <sc-if value="{{sankey.empty}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; font-size: 14px; color: var(--ink2)">Nothing below this node yet. Add a child to see it flow.</p>
+          </sc-if>
+        </sc-if>
         <sc-if value="{{isPie}}" hint-placeholder-val="{{ false }}">
           <sc-if value="{{pie.has}}" hint-placeholder-val="{{ true }}">
           <div style="width: 100%; min-width: 0; height: min(68vh, 640px); min-height: 280px; box-sizing: border-box; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; display: flex; justify-content: center; position: relative">
@@ -507,10 +531,10 @@ details[open]>summary{border-color:#2A4BD7!important}
   <div ref="{{setCanvas}}" onPointerDown="{{onPanStart}}" onPointerMove="{{onPanMove}}" onPointerUp="{{onPanEnd}}" onPointerCancel="{{onPanEnd}}" style="position: relative; flex: 1 1 auto; overflow: hidden; touch-action: none; cursor: {{canvasCursor}}; background-image: radial-gradient(#E1E1DB 1px, transparent 1px); background-size: 24px 24px">
     <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; {{worldStyle}}">
       <sc-for list="{{edges}}" as="e" hint-placeholder-count="8">
-        <div aria-hidden="true" style="position: absolute; height: 0; transform-origin: 0 0; pointer-events: none; transition: left .35s ease, top .35s ease, width .35s ease, transform .35s ease; {{e.style}}"></div>
+        <svg aria-hidden="true" width="1" height="1" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none"><path d="{{e.d}}" style="fill: none; stroke-linecap: round; stroke-linejoin: round; transition: d .35s ease; {{e.style}}"></path></svg>
       </sc-for>
       <sc-for list="{{nodes}}" as="n" hint-placeholder-count="12">
-        <div style="position: absolute; display: flex; align-items: center; gap: 6px; transition: left .35s ease, top .35s ease, transform .35s ease, opacity .35s ease; {{n.wrap}}">
+        <div onPointerDown="{{n.down}}" onPointerMove="{{n.move}}" onPointerUp="{{n.up}}" onPointerCancel="{{n.up}}" style="position: absolute; display: flex; align-items: center; gap: 6px; transition: left .35s ease, top .35s ease, transform .35s ease, opacity .35s ease; {{n.wrap}}">
           <sc-if value="{{n.isCurrent}}" hint-placeholder-val="{{ false }}">
             <input value="{{n.title}}" size="{{n.inputSize}}" placeholder="New idea" autoFocus="{{true}}" readOnly="{{n.readOnly}}" onChange="{{n.onTitle}}" onKeyDown="{{n.onKey}}" onFocus="{{n.onFocus}}" aria-label="Edit node title" style="border-radius: 999px; outline: none; text-align: center; {{n.body}}; box-shadow: 0 0 0 3px #2A4BD7, 0 6px 20px rgba(42,75,215,0.18)">
             <button onClick="{{n.addChild}}" disabled="{{n.readOnly}}" aria-label="Add child" title="Add child (Ctrl/⌘ Enter)" style="{{n.addVis}}; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #2A4BD7; color: #FFFFFF; flex: 0 0 auto">
@@ -691,6 +715,29 @@ details[open]>summary{border-color:#2A4BD7!important}
                 <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; {{t.swatch}}"></span>{{t.label}}
               </button>
             </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+            <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Branches</span>
+            <div role="group" aria-label="Branch style" style="align-self: flex-start; display: flex; gap: 2px; padding: 2px; background: var(--rule); border-radius: 8px">
+              <sc-for list="{{branchOpts}}" as="o" hint-placeholder-count="3">
+                <button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="border: 0; border-radius: 6px; padding: 0 12px; height: 28px; font-size: 12px; {{o.style}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{isCurves}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 12px; max-width: 360px">
+                <label for="bend" style="flex: 0 0 auto; font-size: 13px">Bend</label>
+                <input id="bend" type="range" min="0" max="100" step="5" value="{{bend}}" onChange="{{onBend}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
+                <span style="flex: 0 0 44px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{bendLabel}}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{isElbows}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 12px; max-width: 360px">
+                <label for="corner" style="flex: 0 0 auto; font-size: 13px">Corner</label>
+                <input id="corner" type="range" min="0" max="{{cornerMax}}" step="1" value="{{corner}}" onChange="{{onCorner}}" style="flex: 1 1 auto; accent-color: #2A4BD7">
+                <span style="flex: 0 0 44px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{cornerLabel}}</span>
+              </div>
+            </sc-if>
+            <span style="font-size: 12px; color: var(--ink2)">How Radial and Tree draw links (Force draws straight arrows). Curves and Elbows colour each top-level branch.</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
             <span style="font-size: 12px; font-weight: 600; color: var(--ink2)">Node panel</span>
@@ -1047,15 +1094,27 @@ function download(name, text) {
   a.click();
   URL.revokeObjectURL(a.href);
 }
-const LAYOUT_IDS = ['radial', 'tree', 'directory', 'questionnaire', 'pie', 'compare'];
-const FOCUS_LAYOUTS = ['questionnaire', 'pie'];
+const LAYOUT_IDS = ['radial', 'tree', 'force', 'directory', 'questionnaire', 'pie', 'sankey', 'compare'];
+const FOCUS_LAYOUTS = ['questionnaire', 'pie', 'sankey'];
+const circ = (x, y, r) => 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0';
+/* The view switcher's buttons, in LAYOUT_IDS order. */
+const VIEWS = [
+  { id: 'radial', label: 'Radial', icon: circ(12, 12, 2.5) + circ(12, 3.5, 1.5) + circ(12, 20.5, 1.5) + circ(3.5, 12, 1.5) + circ(20.5, 12, 1.5) + 'M12 9.5V5M12 14.5V19M9.5 12H5M14.5 12H19' },
+  { id: 'tree', label: 'Tree', icon: circ(4, 12, 2) + 'M6 12h2M8 5v14M8 5h5M8 12h5M8 19h5' + circ(16, 5, 2) + circ(16, 12, 2) + circ(16, 19, 2) },
+  { id: 'force', label: 'Force', icon: circ(6, 6.5, 2.2) + circ(17.5, 5, 2.2) + circ(12, 13, 2.5) + circ(5, 19, 2.2) + circ(19, 18.5, 2.2) + 'M7.6 8.2l2.6 3M16.3 6.9l-3 3.9M10.1 14.7l-3.5 2.8M14 14.6l3.3 2.6' },
+  { id: 'directory', label: 'Directory', icon: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
+  { id: 'questionnaire', label: 'Questionnaire', icon: 'M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17' },
+  { id: 'pie', label: 'Pie', icon: 'M20 13.5A8.5 8.5 0 1 1 10.5 4v9.5zM13.5 2.5a8 8 0 0 1 8 8h-8z' },
+  { id: 'sankey', label: 'Sankey', icon: 'M3 4h2.5v16H3zM18.5 3H21v6h-2.5zM18.5 12H21v9h-2.5zM5.5 6c7 0 6-1.5 13-1.5M5.5 11c7 0 6-4 13-4M5.5 13c7 0 6 1 13 1M5.5 18c7 0 6 1.5 13 1.5' },
+  { id: 'compare', label: 'Compare', icon: 'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7' }
+];
 /* State keys that undo covers: the nodes and every setting saved in front matter. */
-const HISTORY_KEYS = ['nodes', 'dims', 'colorDim', 'colorMode', 'colorLeft', 'colorRight', 'reverse', 'theme', 'tagStyles'];
+const HISTORY_KEYS = ['nodes', 'dims', 'colorDim', 'colorMode', 'colorLeft', 'colorRight', 'reverse', 'theme', 'branches', 'corner', 'bend', 'tagStyles'];
 function historyEntry(s) { return Object.fromEntries(HISTORY_KEYS.map((k) => [k, s[k]])); }
 /* The map settings kept in state, as written to front matter. */
 function applyMeta(meta) {
   return { dims: meta.dims, colorDim: meta.colorDim, colorMode: meta.colorMode, colorLeft: meta.colorLeft, colorRight: meta.colorRight,
-    reverse: meta.reverse, theme: meta.theme, tagStyles: meta.tagStyles };
+    reverse: meta.reverse, theme: meta.theme, branches: meta.branches, corner: meta.corner, bend: meta.bend, tagStyles: meta.tagStyles };
 }
 /* The map the page starts on: window.TREE_START (set by the loader or by checks), else a new map. */
 function startState() {
@@ -1102,6 +1161,38 @@ const THEMES = Object.freeze([
   { id: 'night', label: 'Night', bg: '#101216', card: '#1A1D23', ink: '#ECEDEF', rule: '#2D3139', ink2: '#A7ABB3' },
   { id: 'contrast', label: 'High contrast', bg: '#FFFFFF', card: '#FFFFFF', ink: '#000000', rule: '#000000', ink2: '#000000' }
 ]);
+/* How the map draws parent-to-child links. Curves and elbows colour each top-level branch and thin out with depth. */
+const BRANCH_STYLES = [{ value: 'curves', label: 'Curves' }, { value: 'elbows', label: 'Elbows' }, { value: 'lines', label: 'Lines' }];
+const BRANCH_COLORS = ['#2A6FDB', '#8E6CEF', '#E5578A', '#E8553B', '#E09A00', '#2BA84A', '#14A3B8', '#7A7F8A'];
+/* SVG path from parent a to child b. Curves leave and arrive along the direction away from the root (horizontal in Tree). */
+const CORNER_MAX = 60;
+/* corner: elbow radius in px. bend: 0–100, how far a curve's handles reach, as a percent of the link's length. */
+function branchPath(style, a, b, rootP, horizontal, corner, bend) {
+  const f = (v) => v.toFixed(1);
+  if (style === 'lines') return 'M' + f(a.x) + ' ' + f(a.y) + 'L' + f(b.x) + ' ' + f(b.y);
+  const unit = (x, y) => { const l = Math.hypot(x, y); return l < 1e-6 ? null : { x: x / l, y: y / l }; };
+  const ab = unit(b.x - a.x, b.y - a.y) ?? { x: 1, y: 0 };
+  const out = (p) => (horizontal ? { x: Math.sign(b.x - a.x) || 1, y: 0 } : (unit(p.x - rootP.x, p.y - rootP.y) ?? ab));
+  if (style === 'elbows') {
+    if (horizontal) {
+      const mx = (a.x + b.x) / 2; const sx = Math.sign(b.x - a.x) || 1; const sy = Math.sign(b.y - a.y);
+      const r = Math.min(corner, Math.abs(b.y - a.y) / 2, Math.abs(mx - a.x)); // each corner fits its half of the turn
+      return 'M' + f(a.x) + ' ' + f(a.y) + 'H' + f(mx - sx * r) + 'Q' + f(mx) + ' ' + f(a.y) + ' ' + f(mx) + ' ' + f(a.y + sy * r) +
+        'V' + f(b.y - sy * r) + 'Q' + f(mx) + ' ' + f(b.y) + ' ' + f(mx + sx * r) + ' ' + f(b.y) + 'H' + f(b.x);
+    }
+    const d = out(a); const k = Math.max(0, ((b.x - a.x) * d.x + (b.y - a.y) * d.y) / 2); // halfway out along the parent's direction, then across
+    const c = { x: a.x + d.x * k, y: a.y + d.y * k };
+    const rest = Math.hypot(b.x - c.x, b.y - c.y);
+    const u = unit(b.x - c.x, b.y - c.y) ?? d;
+    const r = Math.min(corner, k, rest / 2);
+    return 'M' + f(a.x) + ' ' + f(a.y) + 'L' + f(c.x - d.x * r) + ' ' + f(c.y - d.y * r) + 'Q' + f(c.x) + ' ' + f(c.y) + ' ' +
+      f(c.x + u.x * r) + ' ' + f(c.y + u.y * r) + 'L' + f(b.x) + ' ' + f(b.y);
+  }
+  if (style !== 'curves') throw new Error('bug: unknown branch style ' + style);
+  const len = Math.hypot(b.x - a.x, b.y - a.y) * bend / 100;
+  const da = out(a); const db = out(b);
+  return 'M' + f(a.x) + ' ' + f(a.y) + 'C' + f(a.x + da.x * len) + ' ' + f(a.y + da.y * len) + ' ' + f(b.x - db.x * len) + ' ' + f(b.y - db.y * len) + ' ' + f(b.x) + ' ' + f(b.y);
+}
 const DEFAULT_META = Object.freeze({
   dims: { x: 'Importance', y: 'Support' },
   colorDim: 'y',
@@ -1110,6 +1201,9 @@ const DEFAULT_META = Object.freeze({
   colorRight: '#1E8449',
   reverse: false,
   theme: 'paper',
+  branches: 'curves',
+  corner: 16,
+  bend: 50,
   tagStyles: { evidence: { fill: '#E3F1F6', border: null, borderStyle: 'solid', opacity: 1 } }
 });
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -1143,6 +1237,9 @@ function parseFrontMatter(lines) {
     else if (k === 'colorRight') meta.colorRight = hex();
     else if (k === 'reverse') meta.reverse = oneOf(['true', 'false']) === 'true';
     else if (k === 'theme') meta.theme = oneOf(THEMES.map((t) => t.id));
+    else if (k === 'branches') meta.branches = oneOf(BRANCH_STYLES.map((b) => b.value));
+    else if (k === 'bend') { if (!/^\d+$/.test(v) || Number(v) > 100) throw new MapParseError(ln, 'bend must be a whole number from 0 to 100'); meta.bend = Number(v); }
+    else if (k === 'corner') { if (!/^\d+$/.test(v) || Number(v) > CORNER_MAX) throw new MapParseError(ln, 'corner must be a whole number from 0 to ' + CORNER_MAX); meta.corner = Number(v); }
     else if (k.startsWith('tag.')) {
       const name = k.slice(4).toLowerCase();
       if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new MapParseError(ln, '"' + name + '" is not a tag name');
@@ -1157,6 +1254,10 @@ function parseFrontMatter(lines) {
 function serializeMap({ meta, nodes }) {
   const out = ['---', 'x: ' + meta.dims.x, 'y: ' + meta.dims.y, 'color: ' + meta.colorDim, 'colorMode: ' + meta.colorMode,
     'colorLeft: ' + meta.colorLeft, 'colorRight: ' + meta.colorRight, 'reverse: ' + meta.reverse, 'theme: ' + meta.theme];
+  // Unwritten when default, so older maps round-trip unchanged.
+  if (meta.branches !== DEFAULT_META.branches) out.push('branches: ' + meta.branches);
+  if (meta.corner !== DEFAULT_META.corner) out.push('corner: ' + meta.corner);
+  if (meta.bend !== DEFAULT_META.bend) out.push('bend: ' + meta.bend);
   Object.keys(meta.tagStyles).forEach((t) => out.push('tag.' + t + ': ' + tagStyleText(meta.tagStyles[t])));
   out.push('---', '');
   const write = (n, depth) => {
@@ -1599,6 +1700,44 @@ const ZOOM_MAX = 3;
 const FIT_MAX = 1;
 const ZOOM_STEP = 1.25;
 const LENS_STEPS = [1, 2, 3, 5, 8];
+/* The URL describes what's on screen, so a copied link opens the same way. Look keys are map settings: a link's value
+   overrides the map's (it isn't saved unless changed in Settings), and the URL always carries them. View keys are this
+   page's own and appear only when they differ from the default. Each parse returns undefined for a missing or bad value. */
+const URL_LOOK = {
+  theme: (v) => (THEMES.some((t) => t.id === v) ? v : undefined),
+  branches: (v) => (BRANCH_STYLES.some((b) => b.value === v) ? v : undefined),
+  corner: (v) => (/^\d+$/.test(v ?? '') && Number(v) <= CORNER_MAX ? Number(v) : undefined),
+  bend: (v) => (/^\d+$/.test(v ?? '') && Number(v) <= 100 ? Number(v) : undefined)
+};
+const flag = (v) => (v === '1' ? true : v === '0' ? false : undefined);
+const URL_VIEW = {
+  fisheye: { key: 'fisheye', def: false, parse: flag, text: (b) => (b ? '1' : '0') },
+  lensIdx: { key: 'lens', def: 2, parse: (v) => { const i = LENS_STEPS.indexOf(Number(v)); return i < 0 ? undefined : i; }, text: (i) => String(LENS_STEPS[i]) },
+  follow: { key: 'follow', def: true, parse: flag, text: (b) => (b ? '1' : '0') },
+  colorOn: { key: 'color', def: true, parse: flag, text: (b) => (b ? '1' : '0') },
+  sizeOn: { key: 'size', def: true, parse: flag, text: (b) => (b ? '1' : '0') }
+};
+function urlLook(search) {
+  const q = new URLSearchParams(search);
+  return Object.fromEntries(Object.keys(URL_LOOK).map((k) => [k, URL_LOOK[k](q.get(k))]).filter(([, v]) => v !== undefined));
+}
+function urlView(search) {
+  const q = new URLSearchParams(search);
+  return Object.fromEntries(Object.keys(URL_VIEW).map((k) => [k, URL_VIEW[k].parse(q.get(URL_VIEW[k].key))]).filter(([, v]) => v !== undefined));
+}
+/* The query string for this state, keeping keys it doesn't own (src, theirs) in place. */
+function urlSearch(search, s) {
+  const q = new URLSearchParams(search);
+  q.set('view', s.layout);
+  const look = lookOf(s);
+  Object.keys(URL_LOOK).forEach((k) => q.set(k, String(look[k])));
+  if (look.branches !== 'elbows') q.delete('corner');
+  if (look.branches !== 'curves') q.delete('bend');
+  Object.keys(URL_VIEW).forEach((k) => { const u = URL_VIEW[k]; if (s[k] === u.def) q.delete(u.key); else q.set(u.key, u.text(s[k])); });
+  return '?' + q.toString();
+}
+/* The look on screen: the map's settings, with any the link set on top. */
+function lookOf(s) { return { theme: s.theme, branches: s.branches, corner: s.corner, bend: s.bend, ...s.look }; }
 const MARGIN = 32;
 const PANEL_H = 330;
 const RAMP_LO = [238, 242, 253];
@@ -1750,7 +1889,92 @@ function nodeBox(n, scale, isCurrent, hasToggle) {
   const w = (isRoot ? chars * 9.6 + 44 : chars * 7.6 + 28) + (isCurrent ? 34 : 0) + (hasToggle ? 28 : 0);
   return { hw: w * scale / 2, hh: (isRoot ? 48 : 34) * scale / 2 };
 }
-const LAYOUTS = { radial: layoutRadial, tree: layoutTree };
+/* Force view draws each node as a circle, Neo4j-style: this wide by depth, before any size scaling. */
+const FORCE_D = [84, 68, 60];
+const forceDiameter = (depth) => FORCE_D[Math.min(depth, FORCE_D.length - 1)];
+function depthsOf(nodes) {
+  const parent = Object.fromEntries(nodes.map((n) => [n.id, n.parent]));
+  const d = {};
+  const of = (id) => (d[id] ?? (d[id] = parent[id] === null || !(parent[id] in parent) ? 0 : of(parent[id]) + 1));
+  nodes.forEach((n) => of(n.id));
+  return d;
+}
+/* Runs the force simulation from start (id -> {x, y}) for some steps, cooling from alpha to 0; fixed ids hold still.
+   Links pull like springs toward a rest length that fits both boxes, and every pair pushes apart, bigger nodes harder. */
+function forceRun(nodes, box, start, fixed, steps, alpha) {
+  const ids = nodes.map((n) => n.id);
+  const p = ids.map((id) => ({ x: start[id].x, y: start[id].y }));
+  const b = ids.map((id) => box[id]);
+  const at = Object.fromEntries(ids.map((id, i) => [id, i]));
+  const links = nodes.filter((n) => n.parent !== null && n.parent in at).map((n) => [at[n.parent], at[n.id]]);
+  const held = ids.map((id) => fixed.has(id));
+  const K = 140; // ponytail: O(n²) per step, fine to a few hundred nodes; a quadtree (Barnes–Hut) if maps get bigger
+  for (let step = 0; step < steps; step += 1) {
+    const cool = alpha * (1 - step / steps);
+    const f = p.map(() => ({ x: 0, y: 0 }));
+    for (let i = 0; i < p.length; i += 1) {
+      for (let j = i + 1; j < p.length; j += 1) {
+        let dx = p[j].x - p[i].x; let dy = p[j].y - p[i].y;
+        if (dx === 0 && dy === 0) { dx = 0.01 * (j - i); dy = 0.01; }
+        const d = Math.hypot(dx, dy);
+        const reach = Math.hypot(b[i].hw + b[j].hw, b[i].hh + b[j].hh) / 2;
+        const push = (K + reach) * (K + reach) / d / d;
+        f[i].x -= dx / d * push; f[i].y -= dy / d * push;
+        f[j].x += dx / d * push; f[j].y += dy / d * push;
+      }
+    }
+    links.forEach(([i, j]) => {
+      const dx = p[j].x - p[i].x; const dy = p[j].y - p[i].y;
+      const d = Math.hypot(dx, dy) || 0.01;
+      const rest = (Math.abs(dx) * (b[i].hw + b[j].hw) + Math.abs(dy) * (b[i].hh + b[j].hh)) / d + LAYOUT_GAP * 3;
+      const pull = (d - rest) * 0.08;
+      f[i].x += dx / d * pull; f[i].y += dy / d * pull;
+      f[j].x -= dx / d * pull; f[j].y -= dy / d * pull;
+    });
+    const cap = 40 * cool + 1;
+    p.forEach((q, i) => {
+      if (held[i]) return;
+      const m = Math.hypot(f[i].x, f[i].y);
+      const k = m > cap ? cap / m : 1;
+      q.x += f[i].x * k; q.y += f[i].y * k;
+    });
+  }
+  return Object.fromEntries(ids.map((id, i) => [id, p[i]]));
+}
+/* The settled Force layout, deterministic: starts from Radial, runs the simulation with the root pinned at the centre,
+   then nudges apart boxes that still overlap. One result is remembered, because positions() runs several times per render. */
+let forceMemo = { key: null, pos: null };
+function layoutForce(nodes, box) {
+  const key = nodes.map((n) => n.id + '<' + n.parent + ':' + box[n.id].hw.toFixed(1) + ',' + box[n.id].hh.toFixed(1)).join('|');
+  if (forceMemo.key === key) return forceMemo.pos;
+  const start = layoutRadial(nodes, box);
+  const root = nodes.find((n) => n.parent === null).id;
+  const run = forceRun(nodes, box, start, new Set([root]), 300, 1);
+  const ids = nodes.map((n) => n.id);
+  const p = ids.map((id) => run[id]);
+  const b = ids.map((id) => box[id]);
+  const pinned = ids.indexOf(root);
+  for (let pass = 0; pass < 50; pass += 1) { // nudge apart whatever still overlaps, along the shallower axis
+    let moved = false;
+    for (let i = 0; i < p.length; i += 1) {
+      for (let j = i + 1; j < p.length; j += 1) {
+        const ox = b[i].hw + b[j].hw + LAYOUT_GAP / 2 - Math.abs(p[j].x - p[i].x);
+        const oy = b[i].hh + b[j].hh + LAYOUT_GAP / 2 - Math.abs(p[j].y - p[i].y);
+        if (ox <= 0 || oy <= 0) continue;
+        moved = true;
+        const [ax, amt] = ox < oy ? ['x', ox] : ['y', oy];
+        const dir = Math.sign(p[j][ax] - p[i][ax]) || 1;
+        const wi = i === pinned ? 0 : (j === pinned ? 1 : 0.5);
+        p[i][ax] -= dir * amt * wi; p[j][ax] += dir * amt * (1 - wi);
+      }
+    }
+    if (!moved) break;
+  }
+  const pos = Object.fromEntries(ids.map((id, i) => [id, { x: p[i].x - p[pinned].x, y: p[i].y - p[pinned].y, depth: start[id].depth }]));
+  forceMemo = { key, pos };
+  return pos;
+}
+const LAYOUTS = { radial: layoutRadial, tree: layoutTree, force: layoutForce };
 
 /* Graphical fisheye (Sarkar & Brown): distance from the focus, normalised per axis to the
    map's extent, is pushed through g(t) = (k+1)t / (kt+1); the result is stretched to fill
@@ -1904,7 +2128,8 @@ class Component extends DCLogic {
     draftText: '',
     draftNote: '',
     layout: (() => { const v = new URLSearchParams(location.search).get('view'); return LAYOUT_IDS.includes(v) ? v : 'radial'; })(),
-    themeQ: (() => { const t = new URLSearchParams(location.search).get('theme'); return THEMES.some((x) => x.id === t) ? t : null; })(),
+    look: urlLook(location.search),
+    ...urlView(location.search),
     ...startState()
   };
   drag = null;
@@ -1923,11 +2148,13 @@ class Component extends DCLogic {
       clearTimeout(this.autosaveTimer);
       this.autosaveTimer = setTimeout(() => this.autosave(), AUTOSAVE_MS);
     }
-    const q = new URLSearchParams(location.search);
-    if (q.get('view') !== this.state.layout) {
-      q.set('view', this.state.layout);
-      window.history.replaceState(null, '', '?' + q.toString() + location.hash);
+    if (this.state.layout !== 'force') this.live = null;
+    else if (this.live) {
+      const ids = this.visibleGraph().map((n) => n.id).join('|');
+      if (ids !== this.live.ids) { this.live.ids = ids; this.kickForce(0.4); }
     }
+    const search = urlSearch(location.search, this.state);
+    if (search !== location.search) window.history.replaceState(null, '', search + location.hash);
   }
   /* Startup: a share link, else ?src=, else the newest saved map, else the new map already shown. */
   async start() {
@@ -2077,7 +2304,9 @@ class Component extends DCLogic {
       ...applyMeta(parsed.meta), nodes: parsed.nodes, currentId: parsed.root.id, dirOpen: { [parsed.root.id]: true },
       selectedTag: Object.keys(parsed.meta.tagStyles)[0] ?? null, mapCollapsed: {}, refLoads: {}, filterTags: [], lastChild: {},
       history: { past: [], future: [], step: null }, dirty: false, loadError: null, mapName: name, savedName,
-      fileUrl: url !== null && this.writableUrls.has(url) ? url : null
+      fileUrl: url !== null && this.writableUrls.has(url) ? url : null,
+      // The link's look belongs to the map it opened with (every startup open is forced); another map shows its own.
+      look: force ? this.state.look : {}
     }, () => { if (this.state.layout in LAYOUTS && this.didInitialFit) this.fit(); });
     return true;
   }
@@ -2097,10 +2326,15 @@ class Component extends DCLogic {
     await this.copy(link);
     this.setState({ notice: link.length > SHARE_WARN ? "Link copied, but it's " + link.length + ' characters, and some apps cut long links short' : 'Link copied' });
   }
+  /* A look setting picked in Settings changes the map, and replaces whatever the link had set. */
+  setLook(k, v) {
+    const { [k]: _, ...rest } = this.state.look;
+    this.setState({ [k]: v, look: rest });
+  }
   metaOf() {
     const s = this.state;
     return { dims: s.dims, colorDim: s.colorDim, colorMode: s.colorMode, colorLeft: s.colorLeft, colorRight: s.colorRight,
-      reverse: s.reverse, theme: s.theme, tagStyles: s.tagStyles };
+      reverse: s.reverse, theme: s.theme, branches: s.branches, corner: s.corner, bend: s.bend, tagStyles: s.tagStyles };
   }
   /* The map views hide everything below a collapsed node; values still roll up from the full graph. */
   visibleGraph() {
@@ -2137,16 +2371,58 @@ class Component extends DCLogic {
     if (this.state.layout === 'directory') throw new Error('bug: the directory view has no map positions');
     const fn = LAYOUTS[this.state.layout];
     if (!fn) throw new Error('bug: unknown layout ' + this.state.layout);
-    return fn(this.visibleGraph(), this.layoutBoxes());
+    const vis = this.visibleGraph();
+    const settled = fn(vis, this.layoutBoxes());
+    if (this.state.layout !== 'force' || !this.live) return settled;
+    // Once a node has been dragged the graph is live: positions come from the running simulation. A node it hasn't
+    // seen yet starts beside its parent, offset as in the settled layout, and springs into place.
+    const out = {};
+    const place = (n) => {
+      if (n.id in out) return out[n.id];
+      const own = this.live.pins[n.id] ?? this.live.pos[n.id];
+      if (own) return (out[n.id] = { x: own.x, y: own.y, depth: settled[n.id].depth });
+      const par = n.parent === null ? null : vis.find((v) => v.id === n.parent);
+      if (!par) return (out[n.id] = settled[n.id]);
+      const pp = place(par);
+      return (out[n.id] = { x: pp.x + (settled[n.id].x - settled[par.id].x) * 0.5, y: pp.y + (settled[n.id].y - settled[par.id].y) * 0.5, depth: settled[n.id].depth });
+    };
+    vis.forEach(place);
+    return out;
+  }
+  /* Neo4j-style: dragging a node in Force pins it where it's dropped, and the rest springs around it. */
+  startLive() {
+    if (this.live) return;
+    const pos = this.positions();
+    this.live = { pos: Object.fromEntries(Object.keys(pos).map((k) => [k, { x: pos[k].x, y: pos[k].y }])), pins: {}, alpha: 0, ids: Object.keys(pos).join('|') };
+  }
+  kickForce(alpha) {
+    this.live.alpha = Math.max(this.live.alpha, alpha);
+    if (this.raf) return;
+    const tick = () => {
+      const L = this.live;
+      if (!L || this.state.layout !== 'force') { this.raf = null; return; }
+      const vis = this.visibleGraph();
+      const start = this.positions();
+      const root = vis.find((n) => n.parent === null).id;
+      L.pos = forceRun(vis, this.layoutBoxes(), start, new Set([root, ...Object.keys(L.pins)]), 1, L.alpha);
+      L.alpha *= 0.95;
+      super.setState({ liveTick: (this.state.liveTick ?? 0) + 1 });
+      this.raf = L.alpha > 0.01 || this.nodeDrag ? requestAnimationFrame(tick) : null;
+    };
+    this.raf = requestAnimationFrame(tick);
   }
   layoutBoxes() {
     const s = this.state;
     const all = this.graph();
     const sizeKey = s.sizeOn ? otherDim(s.colorDim) : null;
     const out = {};
-    this.visibleGraph().forEach((n) => {
+    const vis = this.visibleGraph();
+    const depth = s.layout === 'force' ? depthsOf(vis) : null;
+    vis.forEach((n) => {
+      const scale = nodeScale(all, n, sizeKey, s.sizeMin, s.sizeMax);
+      if (depth !== null) { const r = forceDiameter(depth[n.id]) * scale / 2 + 6; out[n.id] = { hw: r, hh: r }; return; }
       const toggle = (n.kind === 'refRoot' && n.loadStatus !== 'loaded') || childrenOf(all, n.id).length > 0;
-      out[n.id] = nodeBox(n, nodeScale(all, n, sizeKey, s.sizeMin, s.sizeMax), n.id === s.currentId, toggle);
+      out[n.id] = nodeBox(n, scale, n.id === s.currentId, toggle);
     });
     return out;
   }
@@ -2579,6 +2855,59 @@ class Component extends DCLogic {
     if (this.drag !== null) return;
     this.pieHoverTimer = setTimeout(() => this.setState({ hover: null }), 180);
   }
+  /* The Sankey: the same tree and shares as the pie, one column per level, each node a bar as tall as its share of its
+     parent, and a band from its slice of the parent's bar to it. Siblings get a gap between them, so bands curve. */
+  sankeyVals(tree, values, meta, m, pinnedOk, cur) {
+    const s = this.state;
+    const colorName = dimName(s.dims, s.colorDim);
+    const sizeName = dimName(s.dims, otherDim(s.colorDim));
+    const parts = partition(tree, values);
+    const leaves = parts.filter((p) => p.node.children.length === 0).length;
+    const H = Math.max(320, leaves * 24); // every leaf gets roughly a label's height
+    const GAP = 8; const COL = 210; const BW = 12;
+    const cols = [];
+    parts.forEach((p) => (cols[p.depth] ??= []).push(p));
+    const tallest = Math.max(...cols.map((c) => c.length));
+    const at = new Map();
+    cols.forEach((col, d) => {
+      col.sort((a, b) => a.x0 - b.x0);
+      const top = (tallest - col.length) * GAP / 2; // centre each column
+      col.forEach((p, i) => at.set(p.node.slug, { p, x: 10 + d * COL, y: top + p.x0 * H + i * GAP, h: Math.max(1, (p.x1 - p.x0) * H) }));
+    });
+    const f = (v) => v.toFixed(1);
+    const fillOf = (slug) => colorFor(values.get(slug).v, meta);
+    const links = [];
+    parts.forEach((p) => p.node.children.forEach((c) => {
+      const a = at.get(p.node.slug); const b = at.get(c.slug);
+      const y0 = a.y + (b.p.x0 - p.x0) * H; const y1 = y0 + b.h;
+      const x0 = a.x + BW; const x1 = b.x; const mx = (x0 + x1) / 2;
+      links.push({
+        d: 'M' + f(x0) + ' ' + f(y0) + 'C' + f(mx) + ' ' + f(y0) + ' ' + f(mx) + ' ' + f(b.y) + ' ' + f(x1) + ' ' + f(b.y) + 'L' + f(x1) + ' ' + f(b.y + b.h) +
+          'C' + f(mx) + ' ' + f(b.y + b.h) + ' ' + f(mx) + ' ' + f(y1) + ' ' + f(x0) + ' ' + f(y1) + 'Z',
+        fill: fillOf(c.slug), op: (0.38 * fadeFor(m, c.slug)).toFixed(2), title: (p.node.text || 'New idea') + ' → ' + (c.text || 'New idea')
+      });
+    }));
+    const W = 10 + (cols.length - 1) * COL + BW + 200;
+    const Ht = H + (tallest - 1) * GAP;
+    const bars = [...at.values()].map(({ p, x, y, h }) => {
+      const n = p.node; const v = values.get(n.slug);
+      const isSelected = n.slug === cur.id && (pinnedOk || p.depth > 0);
+      const text = n.text || 'New idea';
+      return {
+        x: f(x), y: f(y), w: BW, h: f(h), fill: fillOf(n.slug), op: fadeFor(m, n.slug),
+        stroke: isSelected ? 'var(--ink)' : 'none', sw: isSelected ? 2 : 0,
+        info: text + (p.depth > 0 ? ': ' + Math.round(v.share * 100) + '% of ' + sizeName + ', ' : ': ') + colorName + ' ' + v.v.toFixed(2),
+        // A label wherever it has room: beside the bar, over the bands, with a halo so it reads.
+        label: text, hasLabel: h >= 11, lx: x + BW + 4, ly: y + h / 2,
+        weight: p.depth === 0 ? 650 : (p.depth === 1 ? 600 : 500),
+        pick: () => (p.depth === 0 ? null : this.onColumnClick(n.n)),
+        cursor: p.depth === 0 ? 'default' : 'pointer'
+      };
+    });
+    // Labels are HTML over the SVG (the template can't put text in SVG), placed in percent so they track its scaling.
+    const labels = bars.filter((b) => b.hasLabel).map((b) => ({ ...b, left: (b.lx / W * 100).toFixed(3), top: (b.ly / (Ht + 4) * 100).toFixed(3) }));
+    return { has: parts.length > 1, empty: parts.length <= 1, links, bars, labels, viewBox: '0 0 ' + W + ' ' + f(Ht + 4), width: String(W) };
+  }
   /* The pie: the same tree as the bar, one ring per level around the open (or pinned) node. */
   pieVals(tree, values, meta, m, pinnedOk, cur, editable) {
     const s = this.state;
@@ -2858,6 +3187,7 @@ class Component extends DCLogic {
         toggle: () => this.setState({ pinned: pinnedOk ? null : cur.id })
       },
       pie: this.pieVals(tree, values, meta, m, pinnedOk, cur, editable),
+      sankey: s.layout === 'sankey' ? this.sankeyVals(tree, values, meta, m, pinnedOk, cur) : { has: false, empty: false, links: [], bars: [], labels: [], viewBox: '0 0 1 1', width: '0' },
       add: {
         canOpen: editable, adding: s.adding !== null,
         left: () => this.openAdd(rootId, 0.25), right: () => this.openAdd(rootId, 0.75), wide: () => this.openAdd(rootId, null),
@@ -2904,7 +3234,8 @@ class Component extends DCLogic {
     const s = this.state;
     const meta = this.metaOf();
     const looks = this.lookStyles();
-    const theme = themeById(s.themeQ ?? s.theme);
+    const look = lookOf(s);
+    const theme = themeById(look.theme);
     const nodes = this.graph();
     const root = rootOf(s.nodes);
     const cur = byId(nodes, s.currentId);
@@ -2924,16 +3255,39 @@ class Component extends DCLogic {
     const m = computeMatches(nodes, root.id, { q: s.q, tags: s.filterTags, mode: s.filterMode });
     const vis = noCanvas ? nodes : this.visibleGraph();
     if (!noCanvas && !vis.some((n) => n.id === cur.id)) throw new Error('bug: the current node is hidden inside a collapsed branch');
+    const plain = look.branches === 'lines';
+    // Each top-level branch keeps one colour; Lines stays grey.
+    const branchColor = {};
+    childrenOf(nodes, root.id).forEach((k, i) => { branchColor[k.id] = BRANCH_COLORS[i % BRANCH_COLORS.length]; });
+    const colorOf = (id) => { let n = byId(nodes, id); while (n.parent !== null && n.parent !== root.id) n = byId(nodes, n.parent); return branchColor[n.id]; };
+    const ball = s.layout === 'force';
+    const radius = ball ? this.layoutBoxes() : null;
     const edges = noCanvas ? [] : vis.filter((n) => n.parent !== null).map((n) => {
-      const a = pos[n.parent];
-      const b = pos[n.id];
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const len = Math.sqrt(dx * dx + dy * dy);
-      const ang = Math.atan2(dy, dx) * 180 / Math.PI;
       const onPath = curPath.includes(n.id);
-      const line = onPath ? '2px solid #2A4BD7' : (n.readOnly ? '1.5px dashed #9DB0EA' : '1.5px solid #CFCFC8');
-      return { style: 'left: ' + a.x.toFixed(1) + 'px; top: ' + a.y.toFixed(1) + 'px; width: ' + len.toFixed(1) + 'px; transform: rotate(' + ang.toFixed(2) + 'deg); border-top: ' + line + '; opacity: ' + fadeFor(m, n.id) };
+      if (ball) {
+        // Straight, from circle edge to circle edge, with an arrowhead at the child. Fisheye rescales circles, so it goes centre to centre.
+        const a = pos[n.parent]; const b = pos[n.id];
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const ux = (b.x - a.x) / len; const uy = (b.y - a.y) / len;
+        const ra = s.fisheye ? 0 : radius[n.parent].hw - 6; const rb = s.fisheye ? 0 : radius[n.id].hw - 4;
+        const ex = b.x - ux * rb; const ey = b.y - uy * rb;
+        const f = (v) => v.toFixed(1);
+        const head = s.fisheye || len < ra + rb + 12 ? '' : 'M' + f(ex) + ' ' + f(ey) + 'L' + f(ex - ux * 9 - uy * 4.5) + ' ' + f(ey - uy * 9 + ux * 4.5) + 'L' + f(ex - ux * 9 + uy * 4.5) + ' ' + f(ey - uy * 9 - ux * 4.5) + 'Z';
+        const color = onPath ? '#2A4BD7' : (n.readOnly ? '#9DB0EA' : '#A5ABB6');
+        return {
+          d: 'M' + f(a.x + ux * ra) + ' ' + f(a.y + uy * ra) + 'L' + f(ex) + ' ' + f(ey) + head,
+          style: 'stroke: ' + color + '; fill: ' + color + '; stroke-width: ' + (onPath ? 2.5 : 1.5) + '; stroke-dasharray: ' + (n.readOnly ? '5 4' : 'none') +
+            '; opacity: ' + fadeFor(m, n.id) + (this.live ? '; transition: none' : '')
+        };
+      }
+      const depth = pos[n.id].depth;
+      const width = plain ? (onPath ? 2 : 1.5) : Math.max(1.5, 4.5 - depth) + (onPath ? 1.5 : 0);
+      const color = plain ? (onPath ? '#2A4BD7' : (n.readOnly ? '#9DB0EA' : '#CFCFC8')) : colorOf(n.id);
+      return {
+        d: branchPath(look.branches, pos[n.parent], pos[n.id], pos[root.id], s.layout === 'tree', look.corner, look.bend),
+        style: 'stroke: ' + color + '; stroke-width: ' + width + '; stroke-dasharray: ' + (n.readOnly ? '5 4' : 'none') +
+          '; opacity: ' + (plain || onPath ? 1 : 0.8) * fadeFor(m, n.id)
+      };
     });
 
     const viewNodes = noCanvas ? [] : vis.map((n) => {
@@ -2959,7 +3313,18 @@ class Component extends DCLogic {
         if (e.v === null) body = base0 + '; background: #F0F0EC; color: var(--ink2); border: 1.5px solid var(--rule)';
         else { const bg = colorFor(e.v, meta); body = base0 + '; background: ' + bg + '; color: ' + textOn(bg) + '; border: 1.5px ' + (e.derived ? 'dashed #17181C' : 'solid rgba(23,24,28,0.08)'); }
       } else {
-        body = base0 + '; background: var(--card); color: var(--ink); border: ' + (p.depth === 1 ? '1.5px solid #17181C' : '1px solid #DADAD3');
+        const bc = plain ? null : colorOf(n.id);
+        body = base0 + '; background: var(--card); color: var(--ink); border: ' + (p.depth === 1 ? '1.5px solid ' + (bc ?? '#17181C') : '1px solid ' + (bc === null ? '#DADAD3' : bc + '80'));
+      }
+      let label0 = null;
+      if (ball) {
+        const e = colorKey !== null ? effective(nodes, n.id, colorKey) : null;
+        const fill = isRoot ? '#17181C' : (e !== null ? (e.v === null ? '#C9CBD0' : colorFor(e.v, meta)) : colorOf(n.id));
+        const D = forceDiameter(p.depth);
+        body = 'width: ' + D + 'px; height: ' + D + 'px; padding: 4px; box-sizing: border-box; border-radius: 50%; white-space: normal; overflow: hidden; display: flex; align-items: center; justify-content: center; ' +
+          'text-align: center; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; font-size: ' + (isRoot ? 12.5 : (p.depth === 1 ? 11 : 10)) + 'px; font-weight: 600; background: ' + fill + '; color: ' + textOn(fill) +
+          '; border: 2px ' + (e !== null && e.derived ? 'dashed' : 'solid') + ' rgba(0,0,0,0.18)';
+        label0 = isRoot ? 34 : (p.depth === 1 ? 26 : 20); // what fits in three lines
       }
       const look = tagLook(n.tags, looks);
       body = body + look.css;
@@ -2969,7 +3334,8 @@ class Component extends DCLogic {
       if (n.kind === 'refRoot') body = body + '; background: #F4F6FE; color: #1C3399; border: 1.5px dashed #2A4BD7';
       if (!n.title && !isCurrent) body = body + '; font-style: italic; color: var(--ink2)';
       const statusSuffix = n.loadStatus === 'loading' ? ' · loading…' : (n.loadStatus === 'error' ? ' · failed' : '');
-      const label = n.kind === 'refRoot' ? '↗ ' + n.title + statusSuffix : (n.title || 'New idea');
+      const full = n.kind === 'refRoot' ? '↗ ' + n.title + statusSuffix : (n.title || 'New idea');
+      const label = label0 !== null && full.length > label0 ? full.slice(0, label0 - 1).trimEnd() + '…' : full;
 
       const vx = effective(nodes, n.id, 'x').v;
       const vy = effective(nodes, n.id, 'y').v;
@@ -2977,14 +3343,39 @@ class Component extends DCLogic {
         title: n.kind === 'refRoot' ? '↗ ' + n.title + statusSuffix : n.title,
         label,
         readOnly: n.readOnly,
-        tip: (n.source !== null ? n.source + ' · ' : '') + dimName(s.dims, 'x') + ' ' + (vx === null ? '—' : vx.toFixed(2)) + ' · ' + dimName(s.dims, 'y') + ' ' + (vy === null ? '—' : vy.toFixed(2)) +
+        tip: (label !== full ? full + ' · ' : '') + (n.source !== null ? n.source + ' · ' : '') + dimName(s.dims, 'x') + ' ' + (vx === null ? '—' : vx.toFixed(2)) + ' · ' + dimName(s.dims, 'y') + ' ' + (vy === null ? '—' : vy.toFixed(2)) +
           (n.tags.length ? ' · ' + n.tags.map((t) => '#' + t).join(' ') : ''),
         isCurrent,
         notCurrent: !isCurrent,
         inputSize: String(Math.max(8, label.length + 1)),
         body,
         wrap: 'left: ' + p.x.toFixed(1) + 'px; top: ' + p.y.toFixed(1) + 'px; transform: translate(-50%, -50%) scale(' + scale.toFixed(3) + '); opacity: ' + opacity.toFixed(2) + '; z-index: ' + (isCurrent ? 50 : 10) +
-          '; margin-left: ' + (((isCurrent ? 34 : 0) + (kidCount > 0 ? 28 : 0)) / 2) + 'px',
+          '; margin-left: ' + (((isCurrent ? 34 : 0) + (kidCount > 0 ? 28 : 0)) / 2) + 'px' + (this.live ? '; transition: opacity .35s ease' : '') +
+          (ball && !s.fisheye ? '; cursor: grab; touch-action: none' : ''),
+        down: (e) => {
+          if (!ball || s.fisheye || e.button !== 0) return;
+          this.nodeDrag = { id: n.id, pointerId: e.pointerId, cx: e.clientX, cy: e.clientY, x: p.x, y: p.y, moved: false };
+        },
+        move: (e) => {
+          const d = this.nodeDrag;
+          if (!d || d.pointerId !== e.pointerId) return;
+          const dx = (e.clientX - d.cx) / s.zoom; const dy = (e.clientY - d.cy) / s.zoom;
+          if (!d.moved) {
+            if (Math.hypot(dx, dy) * s.zoom < 4) return; // a click, not yet a drag
+            d.moved = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            this.startLive();
+            if (s.follow) this.setState({ follow: false, pan });
+          }
+          this.live.pins[d.id] = { x: d.x + dx, y: d.y + dy };
+          this.kickForce(0.3);
+        },
+        up: (e) => {
+          const d = this.nodeDrag;
+          if (!d || d.pointerId !== e.pointerId) return;
+          this.nodeDrag = null;
+          if (d.moved) this.draggedAt = Date.now(); // the click that ends a drag doesn't select
+        },
         hasKids: kidCount > 0,
         collapsed,
         expanded: !collapsed,
@@ -2992,7 +3383,7 @@ class Component extends DCLogic {
         toggleAria: unloaded ? 'Load ' + n.source : (collapsed ? 'Expand ' : 'Collapse ') + (n.title || 'New idea') + (collapsed ? ' (' + descendants(nodes, n.id).length + ' hidden)' : ''),
         toggleStyle: hiddenMatch ? 'background: #E0A800; color: var(--ink); border: 1.5px solid #E0A800' : (collapsed ? 'background: var(--ink); color: var(--card); border: 1.5px solid var(--ink)' : 'background: var(--card); color: var(--ink2); border: 1.5px solid #9A9CA2'),
         toggle: () => (unloaded ? this.loadRef(n.parent, n.source) : this.toggleMapNode(n.id)),
-        select: () => this.setState({ currentId: n.id }),
+        select: () => { if (Date.now() - (this.draggedAt ?? 0) > 250) this.setState({ currentId: n.id }); },
         addVis: n.readOnly ? 'visibility: hidden' : 'visibility: visible',
         addChild: () => this.addChild(n.id),
         onTitle: (e) => this.patchNode(n.id, { title: e.target.value }, 'title:' + n.id),
@@ -3216,21 +3607,24 @@ class Component extends DCLogic {
       onDimX: (e) => this.setState({ dims: { ...s.dims, x: e.target.value } }),
       onDimY: (e) => this.setState({ dims: { ...s.dims, y: e.target.value } }),
       layout: s.layout,
-      onLayout: (e) => {
-        const v = e.target.value;
-        if (!LAYOUT_IDS.includes(v)) throw new Error('bug: unknown view ' + v);
-        this.setState(!(v in LAYOUTS) ? { layout: v } : { layout: v, pan: { x: 0, y: 0 }, mapCollapsed: this.revealed(s.currentId, s.mapCollapsed) }, () => { if (v in LAYOUTS) this.fit(); });
-      },
+      viewOpts: VIEWS.map((o) => ({
+        label: o.label, icon: o.icon, pressed: o.id === s.layout, style: segStyle(o.id === s.layout),
+        pick: () => {
+          const v = o.id;
+          this.setState(!(v in LAYOUTS) ? { layout: v } : { layout: v, pan: { x: 0, y: 0 }, mapCollapsed: this.revealed(s.currentId, s.mapCollapsed) }, () => { if (v in LAYOUTS) this.fit(); });
+        }
+      })),
       // The canvas ref has to come through renderVals: the runtime never looks names up on the component itself.
       setCanvas: this.setCanvas,
       isMap: !noCanvas,
       isDirectory: isDir,
       isQuestion: s.layout === 'questionnaire',
       isPie: s.layout === 'pie',
+      isSankey: s.layout === 'sankey',
       isFocusPage: isFocus,
       isCompare,
       cmp: isCompare ? this.compareVals(nodes, meta) : {},
-      focusPageLabel: s.layout === 'pie' ? 'Pie' : 'Questionnaire',
+      focusPageLabel: { pie: 'Pie', sankey: 'Sankey', questionnaire: 'Questionnaire' }[s.layout],
       ...(isFocus ? this.focusVals(nodes, cur, meta, m) : {}),
       // The panel can be hidden on the map, and in every view but Directory when it sits on the right.
       canHidePanel: !isDir && !isCompare && (!noCanvas || s.drawer === 'right'),
@@ -3387,13 +3781,27 @@ class Component extends DCLogic {
         try { window.localStorage.setItem('tree.drawer', v); } catch (e) { /* private mode: the choice lasts this visit */ }
         this.setState({ drawer: v }, () => { if (s.layout in LAYOUTS) this.fit(); });
       }),
+      branchOpts: this.segs(BRANCH_STYLES, look.branches, (v) => this.setLook('branches', v)),
+      isElbows: look.branches === 'elbows',
+      isCurves: look.branches === 'curves',
+      bend: look.bend,
+      bendLabel: look.bend === 0 ? 'Straight' : look.bend + '%',
+      onBend: (e) => this.setLook('bend', Number(e.target.value)),
+      corner: look.corner,
+      cornerMax: CORNER_MAX,
+      cornerLabel: look.corner === 0 ? 'Square' : look.corner + 'px',
+      onCorner: (e) => this.setLook('corner', Number(e.target.value)),
       themeOpts: THEMES.map((t) => ({
-        label: t.label, pressed: t.id === s.theme, pick: () => this.setState({ theme: t.id }),
-        style: 'background: ' + t.bg + '; color: ' + t.ink + '; border: ' + (t.id === s.theme ? '2px solid #2A4BD7' : '1px solid ' + t.rule),
+        label: t.label, aria: t.label + ' theme', pressed: t.id === look.theme, pick: () => this.setLook('theme', t.id),
+        segStyle: segStyle(t.id === look.theme),
+        // Half page colour, half text colour, so each theme reads at a glance.
+        dot: 'background: linear-gradient(135deg, ' + t.bg + ' 50%, ' + t.ink + ' 50%); border: 1px solid ' + t.rule,
+        style: 'background: ' + t.bg + '; color: ' + t.ink + '; border: ' + (t.id === look.theme ? '2px solid #2A4BD7' : '1px solid ' + t.rule),
         swatch: 'background: ' + t.card + '; border: 1px solid ' + t.rule
       })),
-      themeNote: s.themeQ !== null ? 'This link shows ' + themeById(s.themeQ).label + ' (?theme=); the map is saved with the theme chosen here.' : '',
-      hasThemeNote: s.themeQ !== null,
+      themeNote: 'This link overrides the map\'s saved ' + Object.keys(s.look).filter((k) => s.look[k] !== s[k]).join(', ') +
+        '. Choosing here changes the map too, and it saves with what you choose.',
+      hasThemeNote: Object.keys(s.look).some((k) => s.look[k] !== s[k]),
       legendGradient: 'background: ' + legendGradient(meta),
       modeOpts: this.segs([{ value: 'scale', label: 'Scale' }, { value: 'split', label: 'Left / right' }], s.colorMode, (v) => this.setState({ colorMode: v })),
       isSplit: s.colorMode === 'split',
