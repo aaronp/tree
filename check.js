@@ -22,7 +22,7 @@ const window = { document, localStorage: { getItem: (k) => storage.get(k) ?? nul
 const location = { search: '', hash: '', href: 'http://x/', origin: 'http://x', pathname: '/' };
 // Every top-level name the checks use; a name not defined yet comes back undefined so its tests fail, not the load.
 const NAMES = ['Component', 'parseMap', 'serializeMap', 'DEFAULT_META', 'newMapText', 'colorFor', 'THEMES', 'encodeShare', 'decodeShare',
-  'sharePayload', 'nextName', 'composeGraph', 'refCycle', 'titlePath', 'compareMaps', 'spatialStep', 'questionRows', 'sizeOf', 'depthCells', 'borderResize'];
+  'sharePayload', 'nextName', 'composeGraph', 'refCycle', 'titlePath', 'compareMaps', 'spatialStep', 'questionRows', 'sizeOf', 'depthCells', 'borderResize', 'rebalance'];
 const app = new Function('DCLogic', 'location', 'window', m[1] + '\n;return Object.fromEntries(' + JSON.stringify(NAMES) +
   '.map((n) => { try { return [n, eval(n)]; } catch (e) { return [n, undefined]; } }));')(DCLogic, location, window);
 const { Component, parseMap, serializeMap, DEFAULT_META, newMapText } = app;
@@ -96,6 +96,54 @@ test('every sc-if and sc-for in the template is closed', () => {
 
 // ---------------------------------------------------------------- boot and layouts
 const SMALL = '# Root\n- A {x:0.5 y:0.7}\n  - A1\n- B #core\n';
+
+test('rebalance moves one value and scales the rest to keep the total', () => {
+  const { rebalance } = app;
+  assert.deepEqual(rebalance([0.4, 0.4, 0.2], 0, 0.6), [0.6, 0.267, 0.133]);
+  assert.deepEqual(rebalance([0.4, null, 0.2], 0, 0.1), [0.1, null, 0.5]);
+  assert.deepEqual(rebalance([0.5], 0, 0.9), [0.9]);
+  assert.deepEqual(rebalance([0.9, 0.1, 0.1], 0, 0.1), [0.1, 0.5, 0.5]);
+});
+
+test('the value circle drags both values; relative dimensions rescale unlocked siblings; one undo step', () => {
+  const c = boot('# Root\n- A {x:0.4 y:0.4}\n- B {x:0.4 y:0.4}\n- C {x:0.2 y:0.2}\n');
+  const id = (t) => c.state.nodes.find((n) => n.title === t).id;
+  c.setState({ currentId: id('A'), armNode: id('A'), modes: { x: 'relative', y: 'absolute' } });
+  const v = c.renderVals();
+  assert.deepEqual(unresolved(v, c), []);
+  assert.ok(v.nodes.find((n) => n.isCurrent).armOpen);
+  const rect = { left: 0, top: 0, width: 108, height: 108 }; // one px per viewBox unit: centre 54, radius 46
+  const ev = (x, y) => ({ clientX: x, clientY: y, pointerId: 1, button: 0, stopPropagation() {}, currentTarget: { getBoundingClientRect: () => rect, setPointerCapture() {} } });
+  const arm = c.renderVals().arm;
+  arm.down(ev(54 + 0.1 * 92, 54)); // x 0.6, y 0.5
+  arm.move(ev(54 + 0.1 * 92, 54 - 0.1 * 92)); // y 0.6
+  arm.up(ev(0, 0));
+  const val = (t, k) => c.state.nodes.find((n) => n.title === t)[k];
+  assert.deepEqual([val('A', 'x'), val('B', 'x'), val('C', 'x')], [0.6, 0.267, 0.133]); // relative: siblings keep the total
+  assert.deepEqual([val('A', 'y'), val('B', 'y'), val('C', 'y')], [0.6, 0.4, 0.2]); // absolute: only A moves
+  c.undo();
+  assert.deepEqual([val('A', 'x'), val('A', 'y'), val('B', 'x')], [0.4, 0.4, 0.4]);
+  c.renderVals().arm.key({ key: 'ArrowRight', preventDefault() {}, stopPropagation() {} });
+  assert.equal(val('A', 'x'), 0.45);
+  assert.equal(c.renderVals().arm.colorAxis.length, 12);
+  c.setState({ colorOn: false });
+  assert.equal(c.renderVals().arm.colorAxis.length, 0);
+  c.renderVals().arm.openSettings();
+  assert.deepEqual([c.state.settingsOpen, c.state.settingsTab], [true, 'dimensions']);
+});
+
+test('a locked sibling keeps its value in relative mode, and modes save with the map', () => {
+  const c = boot('# Root\n- A {x:0.4}\n- B {x:0.4}\n- C {x:0.2}\n');
+  const id = (t) => c.state.nodes.find((n) => n.title === t).id;
+  c.setState({ modes: { x: 'relative', y: 'absolute' }, currentId: id('B') });
+  c.renderVals().arm.lock.toggle();
+  c.setValues(id('A'), { x: 0.2 });
+  assert.deepEqual(['A', 'B', 'C'].map((t) => c.state.nodes.find((n) => n.title === t).x), [0.2, 0.4, 0.4]);
+  const text = serializeMap({ meta: c.metaOf(), nodes: c.state.nodes });
+  assert.ok(text.includes('xMode: relative') && !text.includes('yMode'));
+  assert.deepEqual(parseMap(text).meta.modes, { x: 'relative', y: 'absolute' });
+  assert.throws(() => parseMap('---\nxMode: sideways\n---\n# R\n'), /xMode must be one of/);
+});
 
 test('every layout renders with no unresolved bindings', () => {
   for (const layout of ['radial', 'tree', 'directory']) {
@@ -283,6 +331,99 @@ test('every theme renders, and sets the page colours', () => {
   }
 });
 
+test('Sankey draws a bar per node and a band per link, and a click opens that node', () => {
+  const c = boot(SMALL);
+  c.setState({ layout: 'sankey' });
+  const v = c.renderVals();
+  assert.deepEqual(unresolved(v, c), []);
+  const n = c.graph().length;
+  assert.equal(v.sankey.bars.length, n);
+  assert.equal(v.sankey.links.length, n - 1);
+  assert.ok([...v.sankey.links.map((l) => l.d), ...v.sankey.bars.map((b) => b.y + b.h)].every((x) => !String(x).includes('NaN')));
+  const kid = c.graph().find((x) => x.parent !== null && c.graph().some((y) => y.parent === x.id));
+  v.sankey.bars.find((b) => b.info.startsWith(kid.title)).pick();
+  assert.equal(c.state.currentId, kid.id);
+  c.setState({ currentId: c.graph().find((x) => !c.graph().some((y) => y.parent === x.id)).id });
+  assert.equal(c.renderVals().sankey.empty, true);
+});
+
+test('Radial keeps a long label near its parent instead of flinging it out along the spoke', () => {
+  // votes-at-16: a 1300px-wide label on a near-vertical spoke used to land 1700px from its parent.
+  const c = boot(fs.readFileSync('examples/votes-at-16/map.md', 'utf8'));
+  c.setState({ layout: 'radial' });
+  const pos = c.positions();
+  const box = c.layoutBoxes();
+  c.state.nodes.filter((n) => n.parent !== null).forEach((n) => {
+    const p = pos[n.parent];
+    const d = Math.hypot(pos[n.id].x - p.x, pos[n.id].y - p.y);
+    assert.ok(d < box[n.id].hw + box[n.parent].hw + 150, n.title.slice(0, 30) + ' at ' + Math.round(d));
+  });
+});
+
+test('Spacing widens the gaps in every map layout, and round-trips', () => {
+  for (const layout of ['radial', 'tree', 'force']) {
+    const spread = (spacing) => {
+      const c = boot(SMALL);
+      c.setState({ layout, spacing });
+      const p = Object.values(c.positions());
+      return Math.max(...p.map((q) => Math.hypot(q.x, q.y)));
+    };
+    assert.ok(spread(200) > spread(100) && spread(100) > spread(50), layout);
+  }
+  const text = serializeMap({ meta: { ...DEFAULT_META, spacing: 150 }, nodes: parseMap(SMALL).nodes });
+  assert.equal(parseMap(text).meta.spacing, 150);
+  assert.throws(() => parseMap('---\nspacing: 20\n---\n# R\n'), /spacing must be/);
+});
+
+test('Force lays every node out without overlaps, the same way each time', () => {
+  const c = boot(SMALL);
+  c.setState({ layout: 'force' });
+  const pos = c.positions();
+  const box = c.layoutBoxes();
+  const ids = Object.keys(pos);
+  assert.equal(ids.length, c.visibleGraph().length);
+  for (const a of ids) for (const b of ids) {
+    if (a >= b) continue;
+    const overlap = Math.abs(pos[a].x - pos[b].x) < box[a].hw + box[b].hw && Math.abs(pos[a].y - pos[b].y) < box[a].hh + box[b].hh;
+    assert.ok(!overlap, a + ' overlaps ' + b);
+  }
+  const root = c.visibleGraph().find((n) => n.parent === null).id;
+  assert.deepEqual([pos[root].x, pos[root].y], [0, 0]);
+  assert.deepEqual(c.positions(), pos);
+  assert.deepEqual(unresolved(c.renderVals(), c), []);
+});
+
+test('every branch style draws Radial and Tree, and round-trips through front matter', () => {
+  for (const b of ['curves', 'elbows', 'lines']) {
+    for (const layout of ['radial', 'tree', 'force']) {
+      const c = boot(SMALL);
+      c.setState({ branches: b, layout, settingsOpen: true, settingsTab: 'theme' });
+      const v = c.renderVals();
+      assert.deepEqual(unresolved(v, c), [], b + ' ' + layout);
+      assert.ok(v.edges.length > 0 && v.edges.every((e) => /^M[-\d.]+ [-\d.]+[CLH]/.test(e.d) && !e.d.includes('NaN')), b + ' ' + layout);
+    }
+    const text = serializeMap({ meta: { ...DEFAULT_META, branches: b }, nodes: parseMap(SMALL).nodes });
+    assert.equal(parseMap(text).meta.branches, b);
+  }
+  assert.throws(() => parseMap('---\nbranches: wiggly\n---\n# R\n'), /branches must be one of/);
+  for (const corner of [0, 16, 60]) {
+    for (const layout of ['radial', 'tree']) {
+      const c = boot(SMALL);
+      c.setState({ branches: 'elbows', corner, layout });
+      assert.ok(c.renderVals().edges.every((e) => !e.d.includes('NaN')), corner + ' ' + layout);
+    }
+    assert.equal(parseMap(serializeMap({ meta: { ...DEFAULT_META, corner }, nodes: parseMap(SMALL).nodes })).meta.corner, corner);
+  }
+  assert.throws(() => parseMap('---\ncorner: 99\n---\n# R\n'), /corner must be/);
+  for (const bend of [0, 50, 100]) {
+    const c = boot(SMALL);
+    c.setState({ branches: 'curves', bend, layout: 'radial' });
+    assert.ok(c.renderVals().edges.every((e) => !e.d.includes('NaN')), String(bend));
+    assert.equal(parseMap(serializeMap({ meta: { ...DEFAULT_META, bend }, nodes: parseMap(SMALL).nodes })).meta.bend, bend);
+  }
+  assert.throws(() => parseMap('---\nbend: 101\n---\n# R\n'), /bend must be/);
+});
+
 test('?theme= overrides the map theme without saving it', () => {
   location.search = '?theme=night';
   const c = boot(SMALL);
@@ -294,9 +435,24 @@ test('?theme= overrides the map theme without saving it', () => {
 test('the colour mode settings render in both modes', () => {
   for (const colorMode of ['scale', 'split']) {
     const c = boot(SMALL);
-    c.setState({ colorMode, settingsOpen: true, settingsTab: 'encoding' });
-    assert.deepEqual(unresolved(c.renderVals(), c), [], colorMode);
+    for (const colorDim of ['x', 'y']) {
+      c.setState({ colorMode, colorDim, settingsOpen: true, settingsTab: 'dimensions' });
+      assert.deepEqual(unresolved(c.renderVals(), c), [], colorMode + ' ' + colorDim);
+    }
   }
+});
+
+test('a dimension displayed as colour gives the other one size, and each has its own switch', () => {
+  const c = boot(SMALL);
+  c.setState({ colorDim: 'y' });
+  let v = c.renderVals().dispOpts;
+  assert.deepEqual([v.x.isSize, v.y.isColor], [true, true]);
+  v.x.opts.find((o) => o.value === 'color').pick();
+  v = c.renderVals().dispOpts;
+  assert.equal(c.state.colorDim, 'x');
+  assert.deepEqual([v.x.isColor, v.y.isSize], [true, true]);
+  v.y.toggle();
+  assert.deepEqual([c.state.sizeOn, c.state.colorOn], [false, true]);
 });
 
 // ---------------------------------------------------------------- share links
@@ -457,6 +613,40 @@ test('Save writes back only to a map its server marked writable', async () => {
     c.openText('# Other\n', 'other', { force: true });
     assert.equal(c.state.fileUrl, null);
   } finally { globalThis.fetch = realFetch; }
+});
+
+test('the URL carries the view and look, and a copied URL opens the same way', () => {
+  location.search = '?src=m.md&view=force&theme=night&branches=elbows&corner=30&fisheye=1&lens=5&follow=0&color=0&size=0';
+  const c = boot(SMALL);
+  assert.equal(c.state.layout, 'force');
+  assert.deepEqual([c.state.fisheye, c.state.lensIdx, c.state.follow, c.state.colorOn, c.state.sizeOn], [true, 3, false, false, false]);
+  const v = c.renderVals();
+  assert.ok(v.themeVars.includes('--bg: #101216'));
+  assert.equal(c.metaOf().theme, 'paper'); // a link's look isn't saved into the map
+  assert.ok(v.hasThemeNote);
+  location.search = '?src=m.md'; c.componentDidUpdate();
+  const written = new URLSearchParams(replaced[replaced.length - 1].split('#')[0]);
+  assert.deepEqual(Object.fromEntries(written), { src: 'm.md', view: 'force', theme: 'night', branches: 'elbows', corner: '30', spacing: '100', fisheye: '1', lens: '5', follow: '0', color: '0', size: '0' });
+  c.setLook('branches', 'curves'); // picking in Settings changes the map and the URL
+  assert.equal(c.metaOf().branches, 'curves');
+  location.search = replaced[replaced.length - 1]; c.componentDidUpdate();
+  const after = new URLSearchParams(replaced[replaced.length - 1]);
+  assert.equal(after.get('branches'), 'curves'); assert.equal(after.get('bend'), '50'); assert.equal(after.get('corner'), null);
+  location.search = '';
+  c.openText('---\ntheme: slate\n---\n# Other\n', 'other', { force: false });
+  assert.ok(c.renderVals().themeVars.includes('--bg: #EDF0F4'), 'another map shows its own theme');
+  location.search = '?theme=bogus&lens=7&fisheye=yes';
+  const d = boot(SMALL);
+  location.search = '';
+  assert.deepEqual([d.state.look, d.state.lensIdx, d.state.fisheye], [{}, 2, false]);
+  location.search = '';
+});
+
+test('the view buttons cover every view and switch to it', () => {
+  const c = boot(SMALL);
+  const v = c.renderVals();
+  assert.equal(v.viewOpts.length, 8);
+  for (const [i, o] of v.viewOpts.entries()) { o.pick(); assert.ok(c.renderVals().viewOpts[i].pressed, o.label); }
 });
 
 test('?view= picks the starting view', () => {
@@ -689,14 +879,17 @@ test('sizes past 1 scale the siblings down and keep the shares', () => {
   near(b, 0.25);
 });
 
-test('chosen columns take a resize, and Clear drops them', () => {
+test('a locked column is skipped by a resize, and Clear drops the locks', () => {
   const c = qBoot(MAPQ);
-  choose(c, 'C');
-  assert.ok(colOf(c, 'C').isChosen);
+  choose(c, 'B');
+  assert.ok(colOf(c, 'B').isLocked);
   dragDivider(c, 'A', 100);
   assert.deepEqual(xs(c), [0.2, 0.3, 0.5]);
-  c.renderVals().chart.clearChosen();
-  assert.equal(colOf(c, 'C').isChosen, false);
+  choose(c, 'C');
+  c.renderVals().chart.clearLocks();
+  assert.equal(colOf(c, 'C').isLocked, false);
+  c.renderVals().chart.clearLocks();
+  assert.equal(colOf(c, 'C').isLocked, false);
 });
 
 test('a choose gesture does not open the column', () => {
@@ -816,7 +1009,7 @@ test('ref columns cannot be dragged, chosen or added to', async () => {
   colOf(c, 'T1').key(ev({ key: 'ArrowUp' }));
   choose(c, 'T1');
   assert.equal(c.state.nodes, before);
-  assert.equal(colOf(c, 'T1').isChosen, false);
+  assert.equal(colOf(c, 'T1').isLocked, false);
   assert.equal(c.renderVals().health.canRecalc, false);
 });
 
@@ -893,7 +1086,7 @@ test('clicking a slice opens it; a choose gesture chooses it instead', () => {
   sliceOf(c, 'A').down(ev({ metaKey: true }));
   sliceOf(c, 'A').pick();
   assert.equal(c.state.currentId, c.state.nodes[0].id);
-  assert.ok(sliceOf(c, 'A').isChosen);
+  assert.ok(sliceOf(c, 'A').isLocked);
   sliceOf(c, 'A1').pick();
   assert.equal(c.state.currentId, idOf(c, 'A1'));
 });
@@ -908,7 +1101,7 @@ test('ref slices are read-only', async () => {
   assert.equal(sliceOf(c, 'T1').ctls.length, 0);
   assert.equal(sliceOf(c, 'T1').moves.length, 0);
   sliceOf(c, 'T1').down(ev({ metaKey: true }));
-  assert.equal(sliceOf(c, 'T1').isChosen, false);
+  assert.equal(sliceOf(c, 'T1').isLocked, false);
 });
 
 // ---------------------------------------------------------------- compare
